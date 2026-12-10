@@ -1,330 +1,516 @@
-/* 0.19.2 发行版只写场景 URL；较新的宿主还写皮肤 id。两者都在切换时清理。 */
+/* 0.19.2 只写场景 URL；新宿主另写皮肤 id。所有覆盖随主题选择一同撤回。 */
 html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[data-nb-skin-scene][style*="/danieldexter.milky-frog/files/"]) {
-    --frog-home: radial-gradient(circle at 88% 12%, #ebf0df, transparent 42%),
-        linear-gradient(135deg, #fff8dc, #fcfbf4 55%, #fff9e6);
-    --frog-mark: url("./assets/mark.webp");
-    --frog-button-hover: #3f5026;
-    --frog-button-active: #34431f;
-    --frog-status-surface: #F6F2E2;
-    --frog-side-surface: #FAF7EC;
-    --frog-status-line: #E6DFC5;
-    --frog-markdown: #627846;
-    --frog-badge-bg: #E7F0DF;
-    --frog-badge-line: #C7D9B7;
-    --frog-badge-text: #384D22;
-    --frog-welcome-icon: #4B5E2E;
-    --frog-toast-bg: #FFF7DC;
-    --frog-toast-line: #E8D99B;
+    /* 公共颜色由 package.json 交给宿主；主题专属角色集中维护在这里。 */
+    --bg-canvas: var(--bg-panel);
+    --bg-chrome-yellow: #FCE872;
+    --brand-olive: #4B5E2E;
+    --brand-olive-hover: #3F5026;
+    --accent-yellow: #FDD649;
+    --accent-mint: #98C57B;
+    --accent-mint-soft: #E5F1DB;
+    --accent-belly: #F4D6A0;
+    --accent-hand: #6B603F;
+    --ink: var(--text-main);
+    --frog-line: #232B18;
+    --frog-shadow-ink: #232B18;
+    --frog-on-color: #232B18;
+    --frog-on-olive: #FFFDF5;
+    --frog-link-surface: var(--accent-mint-soft);
+    --border-width: 2px;
+    --border-ink: var(--border-width) solid var(--frog-line);
+    --border-ink-dashed: var(--border-width) dashed var(--frog-line);
+    --shadow-sm: 2px 2px 0 var(--frog-shadow-ink);
+    --shadow-md: 3px 3px 0 var(--frog-shadow-ink);
+    --shadow-lg: 4px 4px 0 var(--frog-shadow-ink);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-badge: 24px;
+    --frog-press-time: 80ms;
+    --frog-rise-time: 1800ms;
+    --frog-return-time: 220ms;
+    --frog-rise-ease: ease-out;
+    --frog-return-ease: cubic-bezier(.34, 1.56, .64, 1);
+    --frog-mark: url("./assets/MilkyFrogMiniIcon.svg");
+    --frog-badge: url("./assets/MilkyFrogBookBadge.svg");
+    --frog-desk: url("./assets/milky-frog-desk.png");
+
+    /* 复用 nbook 的结构与测量，不改变分栏、路由或编辑器设置。 */
+    --border-w: var(--border-width);
+    --divider: var(--frog-line);
+    --control-outline: var(--frog-line);
+    --button-outline: var(--frog-line);
+    --panel-outline: var(--frog-line);
+    --control-surface: var(--bg-canvas);
+    --panel-surface: var(--bg-canvas);
+    --page-surface: var(--bg-canvas);
+    --overlay-surface: var(--bg-canvas);
+    --dialog-surface: var(--bg-canvas);
+    --overlay-blur: none;
+    --overlay-sheen: none;
+    --overlay-item-active: var(--bg-hover);
+    --radius-control: var(--radius-sm);
+    --radius-button-sm: var(--radius-sm);
+    --radius-button-md: var(--radius-sm);
+    --radius-button-lg: var(--radius-md);
+    --radius-panel: var(--radius-md);
+    --radius-menu: var(--radius-md);
+    --radius-dialog: var(--radius-lg);
+    --elevation-flat: var(--shadow-sm);
+    --elevation-raised: var(--shadow-sm);
+    --elevation-popover: var(--shadow-md);
+    --elevation-menu: var(--shadow-md);
+    --elevation-dialog: var(--shadow-lg);
+    --page-lift: var(--shadow-lg);
+    --focus-outline: var(--accent-main);
+    --focus-ring: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent-main);
+    --shell-ground: var(--bg-canvas);
+    --shell-chrome-surface: var(--bg-chrome-yellow);
+    --shell-chrome-line: var(--frog-line);
+    --shell-seam: var(--frog-line);
+    --shell-pane-divider: var(--frog-line);
+    --shell-join-divider: var(--frog-line);
+    --shell-card-shadow: none;
+    --shell-card-radius: 0px;
+    --editor-tabs-surface: var(--bg-chrome-yellow);
+    --skin-activitybar-surface: var(--bg-canvas);
+    --skin-activitybar-foreground: var(--text-secondary);
+    --skin-activitybar-active: var(--frog-on-color);
+    --skin-activitybar-hover: var(--accent-mint);
+    --file-icon-text: var(--ink);
+    --file-icon-blue: var(--accent-main);
+    --file-icon-sapphire: var(--accent-main);
+    --file-icon-maroon: var(--accent-main);
+    --file-icon-sky: var(--accent-main);
+    --file-icon-mauve: var(--accent-main);
+    --file-icon-lavender: var(--accent-main);
+    --file-icon-pink: var(--accent-main);
+    --file-icon-teal: var(--accent-main);
+
     &[data-nb-appearance="dark"] {
-        --frog-home: radial-gradient(circle at 88% 12%, #39412d, transparent 45%),
-            linear-gradient(135deg, #292b21, #25271f 55%, #302f24);
-        --frog-button-hover: #ccdfa6;
-        --frog-button-active: #abc487;
-        --frog-status-surface: var(--bg-sidebar);
-        --frog-side-surface: var(--bg-sidebar);
-        --frog-status-line: var(--border-color);
-        --frog-markdown: #B5C995;
-        --frog-badge-bg: var(--accent-bg);
-        --frog-badge-line: var(--status-info-border);
-        --frog-badge-text: var(--accent-text);
-        --frog-welcome-icon: var(--accent-main);
-        --frog-toast-bg: var(--status-warning-bg);
-        --frog-toast-line: var(--status-warning-border);
+        --bg-chrome-yellow: #51491F;
+        --frog-line: #B8C39E;
+        --frog-shadow-ink: #11170E;
+        --frog-link-surface: #35432B;
     }
 
-    & .workbench-surface__card:is([data-panel-name="sidebar"], [data-panel-name="auxiliarybar"]) {
-        --panel-surface: var(--frog-side-surface);
-        background: var(--frog-side-surface);
+    /* 实心硬边浮层：沿用宿主的 portal、inert、焦点与 z-index。 */
+    & :is(.nb-ui-popover-surface, .nb-ui-dialog-surface, .nb-ui-drawer-surface, .nb-ui-tooltip-surface) {
+        background: var(--bg-canvas);
+        border: var(--border-ink);
+        outline: none;
+        backdrop-filter: none;
+        box-shadow: var(--shadow-md);
     }
+    & :is(.nb-ui-popover-surface, .nb-ui-dialog-surface, .nb-ui-drawer-surface)::before { display: none; }
 
-    & .workbench-surface__card[data-panel-role="editor"] {
-        --panel-surface: var(--bg-panel);
-        background: var(--bg-panel);
-    }
+    /* 0.19.2 的 Button 尚无 variant 属性：入口用 data 钩子，通用弹窗按该版 Button 的精确变体类兜底。 */
+    & :where(
+        [data-nb-button-variant]:not([data-nb-button-variant="ghost"]),
+        button[class~="bg-[var(--accent-main)]"],
+        button[class~="bg-[var(--status-danger)]"],
+        button[class~="bg-[color-mix(in_srgb,var(--text-main)_8%,transparent)]"],
+        [data-continue], [data-shelf-add]:not(.shelf-ghost), [data-shelf-create]:not(.shelf-ghost),
+        [data-welcome-new-chapter], [data-availability-action], [data-notification-action], [data-notification-detail]
+    ) {
+        border: var(--border-ink);
+        background: var(--bg-canvas);
+        color: var(--ink);
+        box-shadow: var(--shadow-md);
+        transition: transform var(--frog-press-time) ease, box-shadow var(--frog-press-time) ease, background-color var(--frog-press-time) ease;
 
-    /* 发行版把装饰卡与内容放在兄弟层；场景的直接父级才是编辑区容器。 */
-    & [data-editor-content] {
-        container: milky-frog-editor / inline-size;
-    }
-
-    & [data-workbench-status-bar] {
-        --shell-chrome-surface: var(--frog-status-surface);
-        --shell-chrome-line: var(--frog-status-line);
-        background: var(--frog-status-surface);
-        border-top: var(--border-w, 1px) solid var(--frog-status-line);
-    }
-
-    /* 文件树与编辑器标签共用 SVG；只在树行里改 Markdown 那一色。 */
-    & .explorer-row [data-file-icon][data-icon="markdown"] {
-        --file-icon-sapphire: var(--frog-markdown);
-    }
-
-    & .acv-welcome__badge {
-        background: var(--frog-badge-bg);
-        border-color: var(--frog-badge-line);
-        color: var(--frog-welcome-icon);
-    }
-
-    & .acv-notice-card {
-        position: relative;
-        z-index: 1;
-        pointer-events: auto;
-    }
-
-    /* 统计告知由浏览器入口精确标记；其它 info 通知继续用宿主色。 */
-    & [data-milky-frog-statistics] {
-        background: var(--frog-toast-bg);
-        border-color: var(--frog-toast-line);
-    }
-
-    /* 保留宿主通知层级及模态 inert 规则，把这条告知移离底部模型操作。 */
-    &:has(.acv-notice-card) [data-notification-stack]:has([data-milky-frog-statistics]) {
-        top: 56px;
-        bottom: auto;
-        max-width: 400px;
-    }
-
-    /* 原节点仍由 Vue 更新；自有显示层在同一按钮/卡片中，不接管事件。 */
-    & [data-milky-frog-source] {
-        display: none;
-    }
-
-    /* 新 span 不属于宿主 SFC 的 scope，显式沿用发行版摘录的截断样式。 */
-    & [data-milky-frog-view="excerpt"] {
-        overflow: hidden;
-        color: var(--text-muted);
-        font-family: var(--font-display);
-        font-size: var(--text-sm);
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    & .book-card__text:has(> .milky-frog-open-badge) {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-rows: auto auto 1fr;
-        column-gap: 6px;
-        align-items: start;
-
-        & > .book-card__title {
-            grid-column: 1;
-            padding-right: 0;
+        &:enabled:hover {
+            transform: translateY(-1px);
+            background: var(--bg-subtle);
+            box-shadow: var(--shadow-lg);
         }
-
-        & > .book-card__blurb, & > .book-card__foot {
-            grid-column: 1 / -1;
+        &:enabled:active {
+            transform: translate(2px, 2px);
+            scale: 1;
+            box-shadow: 1px 1px 0 var(--frog-shadow-ink);
         }
-
-        & > .book-card__foot {
-            align-self: end;
+        &:focus-visible {
+            outline: 2px solid var(--accent-main);
+            outline-offset: 3px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+            &:enabled:is(:hover, :active) { transform: none; }
         }
     }
-
-    & .milky-frog-open-badge {
-        grid-column: 2;
-        grid-row: 1;
-        align-self: start;
-        margin-top: 2px;
-        margin-inline-end: 18px;
-        padding: 2px 6px;
-        border-radius: 999px;
-        background: var(--frog-badge-bg);
-        color: var(--frog-badge-text);
-        font-size: var(--text-xs);
-        line-height: 1.4;
-        white-space: nowrap;
+    & :where([data-nb-button-variant="primary"], button[class~="bg-[var(--accent-main)]"], [data-continue], [data-shelf-create]:not(.shelf-ghost)) {
+        background: var(--brand-olive);
+        color: var(--frog-on-olive);
+        font-weight: 700;
     }
-
-    & .book-card__foot, & .book-card__foot > span {
-        min-width: 0;
-    }
-
-    & .book-card__foot > span:not([data-milky-frog-source]) {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    & :is([data-continue], [data-shelf-create]):enabled:hover {
-        background-color: var(--frog-button-hover);
-    }
-
-    & :is([data-continue], [data-shelf-create]):enabled:active {
-        background-color: var(--frog-button-active);
-    }
-
-    & [data-tool-indicator] {
-        background-color: var(--accent-main);
-    }
-
-    & .workbench-tool-strip .workbench-tool-strip__item--active {
+    & :is([data-nb-button-variant="danger"], button[class~="bg-[var(--status-danger)]"]) {
+        background: var(--status-danger);
         color: var(--text-inverse);
     }
-    & .workbench-titlebar {
-        background-color: var(--bg-sidebar);
+    & :where([data-nb-button-variant="primary"], button[class~="bg-[var(--accent-main)]"], [data-continue], [data-shelf-create]:not(.shelf-ghost)):enabled:hover { background: var(--brand-olive-hover); }
+    & :is([data-nb-button-variant="danger"], button[class~="bg-[var(--status-danger)]"]):enabled:hover { background: var(--status-danger); }
+    & :is([data-nb-button-variant], [data-continue], [data-shelf-add], [data-shelf-create], [data-welcome-new-chapter], [data-availability-action], [data-notification-action], .workbench-titlebar__search):focus-visible {
+        outline: 2px solid var(--accent-main);
+        outline-offset: 3px;
+    }
+    & :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, [role="combobox"]) { border-color: var(--frog-line); }
+    & kbd {
+        border: var(--border-ink);
+        border-radius: 5px;
+        background: var(--bg-subtle);
+        color: var(--ink);
+        box-shadow: 1px 1px 0 var(--frog-shadow-ink);
     }
 
-    & .nb-chip-link, & .nb-chip-link__icon {
-        color: var(--accent-text);
-        background-color: var(--accent-bg);
-        border-color: var(--status-info-border);
-    }
-
-    /* 沿用宿主测量的字标盒与读屏名；原字标路径作为蒙版跟随明暗。 */
-    & .nb-brand-mark, & .nb-brand-lockup {
+    /* 品牌保持宿主的读屏名称和测量盒，替换图形，不替换交互节点。 */
+    & :is(.nb-brand-mark, .nb-brand-lockup) {
         mask: none;
         background: var(--frog-mark) center / contain no-repeat;
     }
-
     & .nb-brand-lockup {
         position: relative;
         background-position: left center;
         background-size: auto 96%;
     }
-
     & .nb-brand-lockup::after {
         content: "";
         position: absolute;
         inset: 0;
         background-color: currentColor;
         mask: url("./assets/wordmark.svg") center / contain no-repeat;
+        pointer-events: none;
     }
 
-    /* 看板娘、角标与聊天入口共用一格。装饰置于入口下方，保留它的命中区域。 */
+    /* 书房：黄色通栏，统计、摘录、徽章和书卡继续显示真实数据。 */
+    & .bookshelf-page { background: var(--bg-canvas); }
+    & .bookshelf-page::before { display: none; }
+    & .bookshelf-page__titlebar { background: var(--bg-chrome-yellow); }
+    & .bookshelf-page__column { gap: 44px; max-width: 1600px; padding-block-start: 0; }
+    & .bookshelf-page__header { position: relative; isolation: isolate; min-height: 76px; }
+    & .bookshelf-page__header::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset-block: 0;
+        left: 50%;
+        width: 100vw;
+        transform: translateX(-50%);
+        border-bottom: 3px solid var(--frog-line);
+        background: var(--bg-chrome-yellow);
+        pointer-events: none;
+    }
+    & .bookshelf-page__room { color: var(--text-secondary); }
+    & .bookshelf-page__avatar { border: var(--border-ink); background: transparent; color: var(--ink); }
+    & [data-shelf-settings] { color: var(--ink); }
+    & [data-shelf-desk] { container: milky-frog-shelf / inline-size; }
+    & .shelf-desk__grid {
+        grid-template-columns: 280px minmax(0, 1fr) 168px;
+        gap: 28px;
+        padding-block: 8px 0;
+    }
+    & .shelf-desk--empty .shelf-desk__grid { grid-template-columns: minmax(0, 1fr) 168px; }
+    & .shelf-desk__number {
+        font-family: var(--font-ui);
+        font-size: 64px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums;
+    }
+    & .shelf-desk__eyebrow { color: var(--text-secondary); font-weight: 700; }
+    & .shelf-desk__piece-head { width: 100%; }
+    & .shelf-desk__piece-book { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    & .shelf-desk__piece-when { margin-inline-start: auto; }
+    & .shelf-desk__piece-excerpt { max-width: 100%; color: var(--text-secondary); }
     & [data-shelf-mascot] {
         position: relative;
         isolation: isolate;
-        box-shadow: 0 12px 28px rgba(75, 94, 46, .14);
+        width: 168px;
+        aspect-ratio: 1;
+        border-radius: var(--radius-badge);
+        box-shadow: var(--shadow-lg);
     }
-
-    & .shelf-desk__mood {
-        opacity: 0;
-    }
-
-    & [data-shelf-mascot]::before, & [data-shelf-mascot]::after {
+    & .shelf-desk__mood { opacity: 0; }
+    & [data-shelf-mascot]::before {
         content: "";
         position: absolute;
-        inset: 0;
-        border-radius: inherit;
+        inset: -3px;
+        background: var(--frog-badge) center / contain no-repeat;
         pointer-events: none;
-        background: url("./assets/reading.webp") center / contain no-repeat;
     }
-
-    & [data-shelf-mascot]::after {
-        background-image: url("./assets/pupils.webp");
-        transform-origin: 50% 24.8%;
+    & .shelf-desk__companion { z-index: 1; }
+    & .bookshelf-page__tools { gap: 10px; padding-block: 3px 5px; }
+    & .bookshelf-page__tools :is([role="radiogroup"], [role="combobox"]) {
+        border: var(--border-ink);
+        border-radius: var(--radius-sm);
+        background: var(--bg-subtle);
+        box-shadow: var(--shadow-md);
     }
-
-    & .shelf-desk__companion {
-        z-index: 1;
+    & .bookshelf-page__tools [role="radio"][aria-checked="true"] { color: var(--frog-on-olive); font-weight: 700; }
+    & .bookshelf-page__tools [data-nb-segmented-indicator] { background: var(--brand-olive); box-shadow: none; }
+    & .shelf-cards {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+        gap: 18px;
+        padding-block-end: 5px;
     }
-
-    & [data-shelf-mascot]:has([state="ask"], [data-mood="ask"])::after {
-        translate: 0 -0.7%;
+    & :is(.book-card, .shelf-ghost) {
+        border: var(--border-ink);
+        border-radius: var(--radius-md);
+        background: var(--bg-canvas);
+        box-shadow: var(--shadow-md);
+        transition: transform var(--frog-press-time) ease, box-shadow var(--frog-press-time) ease;
     }
-    @media (prefers-reduced-motion: no-preference) {
-        & [data-shelf-mascot]:not(:has([paused]))::after {
-            animation: milky-frog-blink 5.6s ease-in-out infinite;
-            transition: translate 200ms ease-out;
-        }
+    & .shelf-ghost { border-style: dashed; }
+    & :is(.book-card__cover, .shelf-ghost__slot) { border: var(--border-ink); border-radius: var(--radius-sm); box-shadow: none; }
+    & .shelf-ghost__slot { border-style: dashed; }
+    /* 只覆盖宿主生成的排版封面，作者自己的封面图片保持原样。 */
+    & .book-cover:has(.book-cover__typo) { background: var(--bg-subtle); color: var(--ink); }
+    & .book-cover:has(.book-cover__typo)::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 8px; background: var(--brand-olive); pointer-events: none; }
+    & .book-cover__ornament { height: 2px; background: var(--brand-olive); opacity: 1; }
+    & :is(.book-card, .shelf-ghost):hover { background: var(--bg-canvas); transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+    & :is(.book-card, .shelf-ghost):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--frog-shadow-ink); }
+    & :is(.book-card--active, .shelf-ghost--active) { outline: 2px solid var(--accent-main); outline-offset: 4px; }
 
-        & [data-shelf-mascot]:hover::after {
-            translate: -0.65% -0.3%;
-        }
+    /* 原文只由 Vue 更新；副本仍在原交互容器里，用 textContent 建立。 */
+    & [data-milky-frog-source] { display: none; }
+    & [data-milky-frog-view="excerpt"] {
+        overflow: hidden;
+        font-family: var(--font-display);
+        font-size: var(--text-sm);
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
-
-    @media not ((prefers-contrast: more) or (forced-colors: active)) {
-        & .bookshelf-page::before {
-            background: var(--frog-home);
-        }
-
-        /* 随编辑组缩放整幅画。窄三栏下 cover 会把灯与半张脸裁掉。 */
-        & .editor-group__scene {
-            inset: auto 0 0 auto;
-            height: 40%;
-            aspect-ratio: 875 / 603;
-            max-width: 100%;
-            background-size: contain;
-            background-position: right bottom;
-            pointer-events: none;
-            mask-image: linear-gradient(to bottom, transparent, black 48%),
-                linear-gradient(to right, transparent, black 30%);
-            mask-composite: intersect;
-        }
-
-        & .editor-group__on-scene {
-            background: linear-gradient(90deg, var(--bg-panel), transparent 80%);
-        }
-
-        & .welcome-page :is(p, li, h1, h2) {
-            text-shadow: 0 0 4px var(--bg-panel), 0 1px 2px var(--bg-panel);
-        }
-
-        & .editor-group__tips {
-            background: var(--bg-panel);
-            border-radius: var(--radius-panel);
-            padding: var(--space-3);
-        }
-
-        & .workbench-surface__card[data-panel-name]::after {
-            opacity: 0.15;
-        }
-
-        & .workbench-surface__card[data-panel-name="auxiliarybar"]::after {
-            opacity: 0.13;
-        }
+    & .milky-frog-excerpt-link { padding: 1px 3px; border-radius: 4px; background: var(--accent-mint); color: var(--frog-on-color); }
+    & .book-card__text:has(> .milky-frog-open-badge) {
+        display: grid;
+        grid-template-columns: minmax(0, max-content) max-content minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr;
+        column-gap: 8px;
+        align-items: start;
     }
+    & .book-card__text > .book-card__title { grid-column: 1; min-width: 0; overflow: hidden; padding-right: 0; text-overflow: ellipsis; white-space: nowrap; }
+    & .book-card__text > :is(.book-card__blurb, .book-card__foot) { grid-column: 1 / -1; }
+    & .book-card__text > .book-card__foot { align-self: end; }
+    & .milky-frog-open-badge {
+        grid-area: 1 / 2;
+        margin-block-start: 2px;
+        margin-inline-end: 18px;
+        padding: 2px 7px;
+        border: 1px solid var(--frog-on-color);
+        border-radius: 999px;
+        background: var(--accent-mint);
+        color: var(--frog-on-color);
+        font-size: var(--text-xs);
+        font-weight: 600;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+    & .book-card__foot, & .book-card__foot > span { min-width: 0; }
+    & .book-card__foot > span:not([data-milky-frog-source]) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+    /* 工作台分隔线走宿主变量，不改布局树或面板宽度。 */
+    & :is(.workbench-titlebar, [data-workbench-status-bar]) { background: var(--bg-chrome-yellow); color: var(--ink); border-color: var(--frog-line); }
+    & .workbench-titlebar { border-bottom-width: 2px; }
+    & .workbench-titlebar__search { height: 28px; border: var(--border-ink); background: var(--bg-canvas); color: var(--text-secondary); box-shadow: var(--shadow-sm); }
+    & .workbench-titlebar__search:hover { background: var(--bg-subtle); box-shadow: var(--shadow-sm); }
+    & .workbench-titlebar__kbd { border: 0; background: transparent; box-shadow: none; }
+    & .workbench-surface__card[data-panel-role] { --panel-surface: var(--bg-canvas); background: var(--bg-canvas); }
+    & .workbench-surface__card[data-panel-name]::after, & .markdown-control__margin { display: none; }
+    & .workbench-tool-strip__indicator { border: var(--border-ink); background: var(--accent-mint); box-shadow: var(--shadow-sm); }
+    & .workbench-tool-strip .workbench-tool-strip__item--active { color: var(--frog-on-color); }
+    & .explorer-row[aria-selected="true"] { background: var(--accent-mint); color: var(--frog-on-color); border-radius: var(--radius-sm); }
+    & .explorer-row [data-file-icon][data-icon="markdown"], & .editor-tab__icon { --file-icon-sapphire: var(--accent-main); }
+    & .explorer-row[aria-selected="true"] [data-file-icon] { --file-icon-sapphire: var(--frog-on-color); }
+    & .editor-group-head__strip { background: var(--bg-chrome-yellow); border-bottom: 0; box-shadow: inset 0 -2px 0 var(--frog-line); }
+    /* 关闭按钮是 tab 按钮的兄弟；外框必须画在共同的 frame 上。 */
+    & .editor-tabs .nb-tab-frame { box-sizing: border-box; border: 2px solid transparent; border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+    & .editor-tabs .nb-tab-frame.is-active {
+        background: var(--bg-canvas);
+        color: var(--ink);
+        border: var(--border-ink);
+        border-bottom-color: var(--bg-canvas);
+        border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+        box-shadow: none;
+    }
+    & .markdown-toolbar--full { border-bottom: var(--border-ink); background: var(--bg-canvas); }
+    & .markdown-toolbar [aria-pressed="true"] { background: var(--accent-yellow); color: var(--frog-on-color); }
+    & .markdown-control-root { --markdown-line-height: 1.8; }
+    & [data-editor-prose] { line-height: 1.8; color: var(--ink); }
+    & [data-editor-prose] :is(h1, h2, h3) { font-weight: 750; }
+    & :is(.nb-chip-link, .nb-chip-link__icon) { border-color: var(--frog-line); background: var(--frog-link-surface); color: var(--accent-text); }
+    & .nb-chip-link { border-width: 1.5px; }
+
+    /* 插画跟在正文后面；空间足够时贴底，内容变长时随页滚动。 */
+    & [data-editor-content] { container: milky-frog-editor / inline-size; }
+    & [data-editor-scene] { display: none; }
+    & .editor-group__on-scene:has(.welcome-page) { padding-inline-end: 0; background: var(--bg-canvas); }
+    & .welcome-page { display: flex; flex-direction: column; min-height: 100%; max-width: 800px; padding: 48px 40px 0; }
+    & .welcome-page__head, & .welcome-page__columns { margin-bottom: 28px; }
+    & .welcome-page__title { font-family: var(--font-ui); font-weight: 800; }
+    & .welcome-page::after {
+        content: "";
+        display: block;
+        flex: none;
+        width: min(64cqi, 440px);
+        max-width: calc(100% + 40px);
+        aspect-ratio: 745 / 521;
+        margin-block-start: auto;
+        margin-inline: auto -40px;
+        background: var(--frog-desk) right bottom / contain no-repeat;
+        pointer-events: none;
+    }
+    & :is([data-welcome-new-chapter], .acv-notice-card__actions > [data-availability-action]:first-child) { background: var(--accent-yellow); color: var(--frog-on-color); }
+    & :is([data-welcome-new-chapter], .acv-notice-card__actions > [data-availability-action]:first-child):enabled:hover { background: var(--bg-chrome-yellow); color: var(--ink); }
+
+    /* 探头占独立 flex 留白，不叠在可编辑正文、滚动条或按钮上。 */
+    & .milky-frog-peeker-zone { position: relative; flex: 0 0 96px; height: 96px; overflow: clip; background: var(--bg-canvas); pointer-events: none; }
+    & .milky-frog-peeker-zone[hidden] { display: none; }
+    & .milky-frog-peeker-zone > :is(svg, .milky-frog-figure) {
+        position: absolute;
+        right: 24px;
+        bottom: -1px;
+        width: 110px;
+        height: 48px;
+        pointer-events: none;
+    }
+    & .milky-frog-peeker-zone .frog-peek-head {
+        transform-box: view-box;
+        transform: translateY(38%);
+        transition: none;
+    }
+    & .milky-frog-peeker-zone[data-milky-frog-live] .frog-peek-head {
+        transition: transform var(--frog-return-time) var(--frog-return-ease);
+    }
+    & .milky-frog-peeker-zone[data-frog-phase="raised"] .frog-peek-head {
+        transform: translateY(4%);
+        transition-duration: var(--frog-rise-time);
+        transition-timing-function: var(--frog-rise-ease);
+    }
+    & [data-editor-content]:has(.markdown-toolbar--bottom) .milky-frog-peeker-zone { display: none; }
+
+    /* 彩蛋只接收角色路径：透明外框、书本空隙与气泡都不拦截原界面的点击。 */
+    & .milky-frog-figure {
+        display: block;
+        margin: 0; padding: 0; border: 0; background: none; box-shadow: none;
+        line-height: 0; outline: none; pointer-events: none;
+    }
+    & .milky-frog-figure--book { position: absolute; z-index: 2; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); }
+    & [data-shelf-mascot][data-milky-frog-live]::before { display: none; }
+    & .milky-frog-figure > svg { display: block; width: 100%; height: 100%; }
+    & :is(.milky-frog-figure, .milky-frog-edge) svg,
+    & :is(.milky-frog-figure, .milky-frog-edge) svg * { pointer-events: none; }
+    & :is(.milky-frog-figure, .milky-frog-edge) .frog-hit,
+    & :is(.milky-frog-figure, .milky-frog-edge) .frog-hit * { pointer-events: fill; cursor: pointer; }
+    & .milky-frog-figure:focus-visible { outline: 2px solid var(--accent-main); outline-offset: 3px; border-radius: var(--radius-badge); }
+    & .frog-squish { transform-box: fill-box; transform-origin: bottom center; }
+    & .milky-frog-bubble {
+        position: absolute;
+        z-index: 4;
+        box-sizing: border-box;
+        padding: 6px 9px;
+        border: 2px solid var(--frog-on-color);
+        border-radius: 10px;
+        background: var(--frog-on-olive);
+        color: var(--frog-on-color);
+        box-shadow: var(--shadow-md);
+        font: 12px / 16px var(--font-ui);
+        overflow-wrap: anywhere;
+        pointer-events: none;
+    }
+    & .milky-frog-bubble::after {
+        content: "";
+        position: absolute;
+        width: 8px; height: 8px;
+        border-right: 2px solid var(--frog-on-color);
+        border-bottom: 2px solid var(--frog-on-color);
+        background: var(--frog-on-olive);
+        pointer-events: none;
+    }
+    & .milky-frog-bubble--book { bottom: calc(100% + 12px); right: 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); }
+    & .milky-frog-bubble--book::after { right: 30px; bottom: -6px; transform: rotate(45deg); }
+    & .milky-frog-bubble--peeker { right: 12px; bottom: 62px; width: max-content; max-width: min(260px, calc(100% - 24px)); }
+    & .milky-frog-bubble--peeker::after { right: 61px; bottom: -6px; transform: rotate(45deg); }
+    & .milky-frog-thinking { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 5px; max-width: 100%; color: var(--text-secondary); font: 12px / 18px var(--font-ui); white-space: nowrap; pointer-events: none; }
+    & .milky-frog-thinking svg { display: block; flex: none; width: 36px; height: 18px; }
+    /* 仅在本会话的奶蛙状态确实已挂载时替换加载图标，原状态文字和其它工具进度保留。 */
+    & .agent-conversation-view:has([data-milky-frog-thinking]) .acv-status__phase:not([data-tone="wait"]) > [role="status"] > .i-lucide-loader-2,
+    & .agent-conversation-view:has([data-milky-frog-thinking]) .acv-message[data-role="assistant"][data-status="running"] > .acv-message__head > [role="status"] > .i-lucide-loader-2.animate-spin { display: none; }
+
+    /* Chromium 必须回到 auto，才会采用 webkit 伪元素的精确尺寸和眼睛图案。 */
+    & .markdown-control__scroller[data-editor-control="markdown"] { scrollbar-width: auto; scrollbar-color: auto; }
+    & .markdown-control__scroller[data-editor-control="markdown"]::-webkit-scrollbar { width: 12px; }
+    & .markdown-control__scroller[data-editor-control="markdown"]::-webkit-scrollbar-track { background: var(--bg-subtle); border-left: 2px solid var(--frog-line); }
+    & .markdown-control__scroller[data-editor-control="markdown"]::-webkit-scrollbar-thumb {
+        min-height: 28px;
+        border: 2px solid var(--frog-on-color);
+        border-radius: 7px;
+        background: var(--accent-yellow) url("./assets/MilkyFrogScrollEyes.svg") center 6px / 8px 6px no-repeat;
+    }
+    & .markdown-control__scroller[data-editor-control="markdown"]::-webkit-scrollbar-thumb:hover { background-color: var(--accent-mint); }
+    & .markdown-control__scroller[data-editor-control="markdown"]::-webkit-scrollbar-corner { background: var(--bg-subtle); }
+
+    /* 只在资源管理器已关的宽窗口挂载，点击仍交给宿主原入口执行。 */
+    & .milky-frog-edge {
+        position: fixed; z-index: 2; left: 0; bottom: clamp(88px, 20vh, 180px);
+        width: 72px; height: 110px; margin: 0; padding: 0; border: 0;
+        background: none; box-shadow: none; pointer-events: none;
+        transform: translateX(calc(-100% + 18px));
+        transition: transform var(--frog-return-time) var(--frog-rise-ease);
+    }
+    & .milky-frog-edge:is(:hover, :focus-visible) { transform: translateX(calc(-100% + 28px)); }
+    & .milky-frog-edge > svg { position: absolute; width: 110px; height: 48px; left: -1px; top: 31px; transform: rotate(90deg); }
+    & .milky-frog-edge :is(.frog-claws, g.frog-hit) { transform: translateY(-50px); }
+    & .milky-frog-edge:focus-visible { outline: 2px solid var(--accent-main); outline-offset: 2px; border-radius: var(--radius-sm); }
+
+    & :is(.acv-welcome__badge, .acv-welcome__starter, .acv-welcome__card, .acv-notice-card) {
+        border: var(--border-ink);
+        border-radius: var(--radius-sm);
+        background: var(--bg-canvas);
+        color: var(--ink);
+        box-shadow: var(--shadow-md);
+    }
+    & .acv-welcome__list { gap: 10px; }
+    & :is(.acv-welcome__starter, .acv-welcome__card) { transition: transform var(--frog-press-time) ease, box-shadow var(--frog-press-time) ease, background-color var(--frog-press-time) ease; }
+    & :is(.acv-welcome__starter, .acv-welcome__card):hover { background: var(--bg-subtle); transform: translateY(-1px); }
+    & :is(.acv-welcome__starter, .acv-welcome__card):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--frog-shadow-ink); }
+    & .acv-notice-card { position: relative; pointer-events: auto; }
+    & .nb-notification { border: var(--border-ink); border-radius: var(--radius-md); background: var(--bg-canvas); color: var(--ink); box-shadow: var(--shadow-md); }
+    & .nb-notification :is([data-notification-action], [data-notification-detail]) { padding: 4px 8px; background: var(--accent-mint); color: var(--frog-on-color); }
+    /* 入口按真实模型卡片的几何计算避让，保留通知的模态与读屏语义。 */
+    & [data-notification-stack][data-milky-frog-toast-safe] { bottom: var(--milky-frog-toast-bottom); top: auto; max-height: var(--milky-frog-toast-height); overflow-y: auto; }
+
+    @container milky-frog-shelf (max-width: 780px) {
+        & .shelf-desk__grid, & .shelf-desk--empty .shelf-desk__grid { grid-template-columns: minmax(0, 1fr) 104px; }
+        & .shelf-desk__recent { grid-column: 1 / -1; }
+        & [data-shelf-mascot] { grid-area: 1 / 2; width: 104px; }
+        & .shelf-desk__number { font-size: 48px; }
+    }
     @container milky-frog-editor (max-width: 560px) {
-        & .editor-group__scene {
-            width: min(55cqi, 210px);
-            height: auto;
-            max-width: 55%;
-        }
-
-        /* 欢迎页会滚动：插画改到文末正常流，文面始终遮住背景。 */
-        & [data-editor-content]:has(.welcome-page) > [data-editor-scene] {
-            display: none;
-        }
-
-        & .editor-group__on-scene:has(.welcome-page) {
-            padding-inline-end: 0;
-            background: var(--bg-panel);
-        }
-
-        @media not ((prefers-contrast: more) or (forced-colors: active)) {
-            & .welcome-page::after {
-                content: "";
-                display: block;
-                width: min(100%, 200px);
-                aspect-ratio: 875 / 603;
-                margin-block-start: var(--space-6, 24px);
-                margin-inline-start: auto;
-                background: var(--skin-scene) right bottom / contain no-repeat;
-                pointer-events: none;
-                mask-image: linear-gradient(to bottom, transparent, black 24%, black 94%, transparent),
-                    linear-gradient(to right, transparent, black 24%, black 94%, transparent);
-                mask-composite: intersect;
-            }
-        }
-
-        @media (max-height: 420px) {
-            & .welcome-page::after {
-                display: none;
-            }
-        }
+        & .welcome-page { padding: 32px 24px 0; }
+        & .welcome-page__columns { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+        & .welcome-page::after { width: min(50cqi, 240px); max-width: 100%; margin-block-start: 24px; margin-inline-end: -24px; }
     }
-
-    @container milky-frog-editor (max-width: 220px) {
-        & .welcome-page::after {
-            display: none;
-        }
+    @container milky-frog-editor (max-width: 360px) {
+        & .milky-frog-peeker-zone, & .welcome-page::after { display: none; }
+        & .welcome-page { padding-bottom: 32px; }
     }
-}
-
-@keyframes milky-frog-blink {
-    0%, 22%, 72%, 100% { transform: none; }
-    36%, 63% { transform: translate(-0.36%, 0.15%); }
-    47%, 53% { scale: 1; }
-    50% { scale: 1 0.13; }
+    @media (max-width: 600px) {
+        & .bookshelf-page__column { gap: 28px; padding-inline: 16px; }
+        & .bookshelf-page__header { min-height: 64px; }
+        & .bookshelf-page__tools { flex-wrap: wrap; }
+        & .bookshelf-page__shelf-head { flex-wrap: wrap; gap: 14px; }
+        & .bookshelf-page__tools [data-nb-button-variant] { max-width: 100%; }
+        & .book-card { gap: 12px; padding: 16px; }
+        & .book-card__title { font-size: 17px; }
+        & .milky-frog-open-badge { margin-inline-end: 14px; padding-inline: 5px; font-size: 10px; }
+        & .shelf-desk__continue { max-width: 100%; white-space: normal; height: auto; min-height: 32px; }
+        & [data-notification-stack] { max-width: calc(100vw - 32px); }
+    }
+    @media (max-height: 520px) { & .milky-frog-peeker-zone { display: none; } }
+    @media (prefers-reduced-motion: reduce) {
+        & :is(.frog-peek-head, .milky-frog-edge) { transition: none; }
+        & :is([data-nb-button-variant], .book-card, .shelf-ghost, .acv-welcome__starter, .acv-welcome__card, .milky-frog-peeker-zone > svg) { transition: none; transform: none; }
+    }
+    @media (prefers-contrast: more), (forced-colors: active) {
+        & [data-shelf-mascot]::before, & .welcome-page::after, & .milky-frog-peeker-zone { display: none; }
+    }
 }

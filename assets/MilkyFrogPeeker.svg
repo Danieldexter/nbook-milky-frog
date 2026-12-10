@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 96" fill="none">
+  <g class="frog-squish">
+  <g class="frog-peek-head">
+  <path d="M46 96 C48 44 68 12 110 12 C152 12 172 44 174 96 Z" fill="#FDD649" stroke="#232B18" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="80" cy="48" r="13.5" fill="#98C57B" stroke="#232B18" stroke-width="4"/>
+  <circle cx="140" cy="48" r="13.5" fill="#98C57B" stroke="#232B18" stroke-width="4"/>
+  <g class="frog-pupils">
+    <circle cx="80" cy="48" r="6.2" fill="#181818"/>
+    <circle cx="140" cy="48" r="6.2" fill="#181818"/>
+  </g>
+  <path d="M92 70 H128" stroke="#232B18" stroke-width="4.5" stroke-linecap="round"/>
+  <path class="frog-hit" d="M46 96 C48 44 68 12 110 12 C152 12 172 44 174 96 Z" fill="transparent"/>
+  </g>
+  <g class="frog-claws" fill="#6B603F" stroke="#232B18" stroke-width="4.5" stroke-linejoin="round">
+    <path d="M16 94 C16 78 28 70 42 70 C54 70 60 79 60 94 Z"/>
+    <path d="M29 74 V92 M42 72 V92" stroke="#232B18" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M160 94 C160 79 166 70 178 70 C192 70 204 78 204 94 Z"/>
+    <path d="M178 72 V92 M191 74 V92" stroke="#232B18" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <g class="frog-hit" fill="transparent">
+    <path d="M16 94 C16 78 28 70 42 70 C54 70 60 79 60 94 Z"/>
+    <path d="M160 94 C160 79 166 70 178 70 C192 70 204 78 204 94 Z"/>
+  </g>
+  </g>
+</svg>

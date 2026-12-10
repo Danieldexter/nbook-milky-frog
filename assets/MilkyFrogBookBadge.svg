@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <rect x="6" y="6" width="244" height="244" rx="44" fill="#4B5E2E" stroke="#232B18" stroke-width="6"/>
+  <g class="frog-squish">
+  <path d="M128 38 C154 38 164 58 170 84 C178 114 214 134 214 174 C214 216 184 234 128 234 C72 234 42 216 42 174 C42 134 78 114 86 84 C92 58 102 38 128 38 Z" fill="#FDD649" stroke="#232B18" stroke-width="5.5" stroke-linejoin="round"/>
+  <ellipse cx="128" cy="178" rx="52" ry="44" fill="#F4D6A0"/>
+  <g class="frog-eyes">
+    <circle cx="106" cy="70" r="11" fill="#98C57B" stroke="#232B18" stroke-width="3.5"/>
+    <circle cx="150" cy="70" r="11" fill="#98C57B" stroke="#232B18" stroke-width="3.5"/>
+    <g class="frog-pupils">
+      <circle cx="107" cy="70" r="5.2" fill="#181818"/>
+      <circle cx="149" cy="70" r="5.2" fill="#181818"/>
+    </g>
+    <g class="frog-lids" display="none" fill="#FDD649" stroke="#232B18" stroke-width="3.5">
+      <path d="M95 70 A11 11 0 0 1 117 70 Z"/>
+      <path d="M139 70 A11 11 0 0 1 161 70 Z"/>
+    </g>
+  </g>
+  <g class="frog-tired" display="none" fill="none" stroke="rgba(75,94,46,.35)" stroke-width="4" stroke-linecap="round">
+    <path d="M96 84 Q106 89 116 84"/><path d="M140 84 Q150 89 160 84"/>
+  </g>
+  <path class="frog-mouth" d="M114 88 H142" stroke="#232B18" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M128 144 C112 135 94 132 76 135 L76 202 C94 199 112 203 128 213 Z" fill="#FAF6E8" stroke="#232B18" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M128 144 C144 135 162 132 180 135 L180 202 C162 199 144 203 128 213 Z" fill="#FFFDF5" stroke="#232B18" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M155 158 Q156.5 166.5 165 168 Q156.5 169.5 155 178 Q153.5 169.5 145 168 Q153.5 166.5 155 158 Z" fill="#4B5E2E"/>
+  <g fill="#6B603F" stroke="#232B18" stroke-width="4.5" stroke-linejoin="round">
+    <rect x="64" y="156" width="26" height="26" rx="11"/>
+    <rect x="166" y="156" width="26" height="26" rx="11"/>
+  </g>
+  <path class="frog-hit" d="M128 38 C154 38 164 58 170 84 C178 114 214 134 214 174 C214 216 184 234 128 234 C72 234 42 216 42 174 C42 134 78 114 86 84 C92 58 102 38 128 38 Z" fill="transparent"/>
+  </g>
+</svg>
