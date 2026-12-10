@@ -1,0 +1,330 @@
+/* 0.19.2 发行版只写场景 URL；较新的宿主还写皮肤 id。两者都在切换时清理。 */
+html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[data-nb-skin-scene][style*="/danieldexter.milky-frog/files/"]) {
+    --frog-home: radial-gradient(circle at 88% 12%, #ebf0df, transparent 42%),
+        linear-gradient(135deg, #fff8dc, #fcfbf4 55%, #fff9e6);
+    --frog-mark: url("./assets/mark.webp");
+    --frog-button-hover: #3f5026;
+    --frog-button-active: #34431f;
+    --frog-status-surface: #F6F2E2;
+    --frog-side-surface: #FAF7EC;
+    --frog-status-line: #E6DFC5;
+    --frog-markdown: #627846;
+    --frog-badge-bg: #E7F0DF;
+    --frog-badge-line: #C7D9B7;
+    --frog-badge-text: #384D22;
+    --frog-welcome-icon: #4B5E2E;
+    --frog-toast-bg: #FFF7DC;
+    --frog-toast-line: #E8D99B;
+    &[data-nb-appearance="dark"] {
+        --frog-home: radial-gradient(circle at 88% 12%, #39412d, transparent 45%),
+            linear-gradient(135deg, #292b21, #25271f 55%, #302f24);
+        --frog-button-hover: #ccdfa6;
+        --frog-button-active: #abc487;
+        --frog-status-surface: var(--bg-sidebar);
+        --frog-side-surface: var(--bg-sidebar);
+        --frog-status-line: var(--border-color);
+        --frog-markdown: #B5C995;
+        --frog-badge-bg: var(--accent-bg);
+        --frog-badge-line: var(--status-info-border);
+        --frog-badge-text: var(--accent-text);
+        --frog-welcome-icon: var(--accent-main);
+        --frog-toast-bg: var(--status-warning-bg);
+        --frog-toast-line: var(--status-warning-border);
+    }
+
+    & .workbench-surface__card:is([data-panel-name="sidebar"], [data-panel-name="auxiliarybar"]) {
+        --panel-surface: var(--frog-side-surface);
+        background: var(--frog-side-surface);
+    }
+
+    & .workbench-surface__card[data-panel-role="editor"] {
+        --panel-surface: var(--bg-panel);
+        background: var(--bg-panel);
+    }
+
+    /* 发行版把装饰卡与内容放在兄弟层；场景的直接父级才是编辑区容器。 */
+    & [data-editor-content] {
+        container: milky-frog-editor / inline-size;
+    }
+
+    & [data-workbench-status-bar] {
+        --shell-chrome-surface: var(--frog-status-surface);
+        --shell-chrome-line: var(--frog-status-line);
+        background: var(--frog-status-surface);
+        border-top: var(--border-w, 1px) solid var(--frog-status-line);
+    }
+
+    /* 文件树与编辑器标签共用 SVG；只在树行里改 Markdown 那一色。 */
+    & .explorer-row [data-file-icon][data-icon="markdown"] {
+        --file-icon-sapphire: var(--frog-markdown);
+    }
+
+    & .acv-welcome__badge {
+        background: var(--frog-badge-bg);
+        border-color: var(--frog-badge-line);
+        color: var(--frog-welcome-icon);
+    }
+
+    & .acv-notice-card {
+        position: relative;
+        z-index: 1;
+        pointer-events: auto;
+    }
+
+    /* 统计告知由浏览器入口精确标记；其它 info 通知继续用宿主色。 */
+    & [data-milky-frog-statistics] {
+        background: var(--frog-toast-bg);
+        border-color: var(--frog-toast-line);
+    }
+
+    /* 保留宿主通知层级及模态 inert 规则，把这条告知移离底部模型操作。 */
+    &:has(.acv-notice-card) [data-notification-stack]:has([data-milky-frog-statistics]) {
+        top: 56px;
+        bottom: auto;
+        max-width: 400px;
+    }
+
+    /* 原节点仍由 Vue 更新；自有显示层在同一按钮/卡片中，不接管事件。 */
+    & [data-milky-frog-source] {
+        display: none;
+    }
+
+    /* 新 span 不属于宿主 SFC 的 scope，显式沿用发行版摘录的截断样式。 */
+    & [data-milky-frog-view="excerpt"] {
+        overflow: hidden;
+        color: var(--text-muted);
+        font-family: var(--font-display);
+        font-size: var(--text-sm);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    & .book-card__text:has(> .milky-frog-open-badge) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto 1fr;
+        column-gap: 6px;
+        align-items: start;
+
+        & > .book-card__title {
+            grid-column: 1;
+            padding-right: 0;
+        }
+
+        & > .book-card__blurb, & > .book-card__foot {
+            grid-column: 1 / -1;
+        }
+
+        & > .book-card__foot {
+            align-self: end;
+        }
+    }
+
+    & .milky-frog-open-badge {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: start;
+        margin-top: 2px;
+        margin-inline-end: 18px;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: var(--frog-badge-bg);
+        color: var(--frog-badge-text);
+        font-size: var(--text-xs);
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+
+    & .book-card__foot, & .book-card__foot > span {
+        min-width: 0;
+    }
+
+    & .book-card__foot > span:not([data-milky-frog-source]) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    & :is([data-continue], [data-shelf-create]):enabled:hover {
+        background-color: var(--frog-button-hover);
+    }
+
+    & :is([data-continue], [data-shelf-create]):enabled:active {
+        background-color: var(--frog-button-active);
+    }
+
+    & [data-tool-indicator] {
+        background-color: var(--accent-main);
+    }
+
+    & .workbench-tool-strip .workbench-tool-strip__item--active {
+        color: var(--text-inverse);
+    }
+    & .workbench-titlebar {
+        background-color: var(--bg-sidebar);
+    }
+
+    & .nb-chip-link, & .nb-chip-link__icon {
+        color: var(--accent-text);
+        background-color: var(--accent-bg);
+        border-color: var(--status-info-border);
+    }
+
+    /* 沿用宿主测量的字标盒与读屏名；原字标路径作为蒙版跟随明暗。 */
+    & .nb-brand-mark, & .nb-brand-lockup {
+        mask: none;
+        background: var(--frog-mark) center / contain no-repeat;
+    }
+
+    & .nb-brand-lockup {
+        position: relative;
+        background-position: left center;
+        background-size: auto 96%;
+    }
+
+    & .nb-brand-lockup::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-color: currentColor;
+        mask: url("./assets/wordmark.svg") center / contain no-repeat;
+    }
+
+    /* 看板娘、角标与聊天入口共用一格。装饰置于入口下方，保留它的命中区域。 */
+    & [data-shelf-mascot] {
+        position: relative;
+        isolation: isolate;
+        box-shadow: 0 12px 28px rgba(75, 94, 46, .14);
+    }
+
+    & .shelf-desk__mood {
+        opacity: 0;
+    }
+
+    & [data-shelf-mascot]::before, & [data-shelf-mascot]::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: url("./assets/reading.webp") center / contain no-repeat;
+    }
+
+    & [data-shelf-mascot]::after {
+        background-image: url("./assets/pupils.webp");
+        transform-origin: 50% 24.8%;
+    }
+
+    & .shelf-desk__companion {
+        z-index: 1;
+    }
+
+    & [data-shelf-mascot]:has([state="ask"], [data-mood="ask"])::after {
+        translate: 0 -0.7%;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        & [data-shelf-mascot]:not(:has([paused]))::after {
+            animation: milky-frog-blink 5.6s ease-in-out infinite;
+            transition: translate 200ms ease-out;
+        }
+
+        & [data-shelf-mascot]:hover::after {
+            translate: -0.65% -0.3%;
+        }
+    }
+
+    @media not ((prefers-contrast: more) or (forced-colors: active)) {
+        & .bookshelf-page::before {
+            background: var(--frog-home);
+        }
+
+        /* 随编辑组缩放整幅画。窄三栏下 cover 会把灯与半张脸裁掉。 */
+        & .editor-group__scene {
+            inset: auto 0 0 auto;
+            height: 40%;
+            aspect-ratio: 875 / 603;
+            max-width: 100%;
+            background-size: contain;
+            background-position: right bottom;
+            pointer-events: none;
+            mask-image: linear-gradient(to bottom, transparent, black 48%),
+                linear-gradient(to right, transparent, black 30%);
+            mask-composite: intersect;
+        }
+
+        & .editor-group__on-scene {
+            background: linear-gradient(90deg, var(--bg-panel), transparent 80%);
+        }
+
+        & .welcome-page :is(p, li, h1, h2) {
+            text-shadow: 0 0 4px var(--bg-panel), 0 1px 2px var(--bg-panel);
+        }
+
+        & .editor-group__tips {
+            background: var(--bg-panel);
+            border-radius: var(--radius-panel);
+            padding: var(--space-3);
+        }
+
+        & .workbench-surface__card[data-panel-name]::after {
+            opacity: 0.15;
+        }
+
+        & .workbench-surface__card[data-panel-name="auxiliarybar"]::after {
+            opacity: 0.13;
+        }
+    }
+
+    @container milky-frog-editor (max-width: 560px) {
+        & .editor-group__scene {
+            width: min(55cqi, 210px);
+            height: auto;
+            max-width: 55%;
+        }
+
+        /* 欢迎页会滚动：插画改到文末正常流，文面始终遮住背景。 */
+        & [data-editor-content]:has(.welcome-page) > [data-editor-scene] {
+            display: none;
+        }
+
+        & .editor-group__on-scene:has(.welcome-page) {
+            padding-inline-end: 0;
+            background: var(--bg-panel);
+        }
+
+        @media not ((prefers-contrast: more) or (forced-colors: active)) {
+            & .welcome-page::after {
+                content: "";
+                display: block;
+                width: min(100%, 200px);
+                aspect-ratio: 875 / 603;
+                margin-block-start: var(--space-6, 24px);
+                margin-inline-start: auto;
+                background: var(--skin-scene) right bottom / contain no-repeat;
+                pointer-events: none;
+                mask-image: linear-gradient(to bottom, transparent, black 24%, black 94%, transparent),
+                    linear-gradient(to right, transparent, black 24%, black 94%, transparent);
+                mask-composite: intersect;
+            }
+        }
+
+        @media (max-height: 420px) {
+            & .welcome-page::after {
+                display: none;
+            }
+        }
+    }
+
+    @container milky-frog-editor (max-width: 220px) {
+        & .welcome-page::after {
+            display: none;
+        }
+    }
+}
+
+@keyframes milky-frog-blink {
+    0%, 22%, 72%, 100% { transform: none; }
+    36%, 63% { transform: translate(-0.36%, 0.15%); }
+    47%, 53% { scale: 1; }
+    50% { scale: 1 0.13; }
+}

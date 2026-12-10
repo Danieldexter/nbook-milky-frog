@@ -1,0 +1,67 @@
+{
+    "name": "milky-frog",
+    "publisher": "danieldexter",
+    "version": "1.0.1",
+    "description": "奶蛙书房 · 暖象牙纸、窗边读书的奶蛙与台灯下的思考时光。",
+    "private": true,
+    "engines": {"neurobook": ">=0.19.2"},
+    "style": "theme.css",
+    "entries": {
+        "browser": {
+            "location": "browser",
+            "main": "browser.js",
+            "activationEvents": ["onStartup"]
+        }
+    },
+    "contributes": [
+        {
+            "capability": "workbench.themes",
+            "id": "danieldexter.milky-frog.study",
+            "declaration": {
+                "title": {"zh-CN": "奶蛙书房", "en-US": "Milky Frog Study"},
+                "base": "nbook",
+                "crop": {
+                    "empty": {"position": "center", "contentX": 0.32},
+                    "marginLeft": {"size": "auto 100%", "position": "left bottom"},
+                    "marginRight": {"size": "auto 100%", "position": "right bottom"},
+                    "sidebarCorner": {"size": "auto 178%", "position": "left bottom"},
+                    "auxiliaryCorner": {"size": "auto 160%", "position": "right 70%"}
+                },
+                "light": {
+                    "scene": "assets/thinking.webp",
+                    "colors": {
+                        "--color-scheme": "light",
+                        "--bg-main": "#FFFDF7", "--bg-panel": "#FFFDF7", "--bg-sidebar": "#F6F2E2",
+                        "--bg-subtle": "#FBF8EE", "--bg-input": "#FBF8EE", "--bg-hover": "#E7F0DF",
+                        "--text-main": "#2B3022", "--text-secondary": "#5E6352", "--text-muted": "#646A59", "--text-inverse": "#FFFDF7",
+                        "--accent-main": "#4B5E2E", "--accent-bg": "#E7F0DF", "--accent-text": "#384D22",
+                        "--border-color": "#E6DFC5", "--border-strong": "#A49F87", "--border-accent": "#4B5E2E",
+                        "--selection-bg": "#DCE9CA", "--shadow-color": "#3B402B",
+                        "--status-info": "#384D22", "--status-info-bg": "#E7F0DF", "--status-info-border": "#C7D9B7",
+                        "--status-success": "#3E5E38", "--status-success-bg": "#E6EEDD", "--status-success-border": "#C4D5B7",
+                        "--status-warning": "#685420", "--status-warning-bg": "#FFF4C2", "--status-warning-border": "#E8D99B",
+                        "--status-danger": "#903D32", "--status-danger-bg": "#FAE8DD", "--status-danger-border": "#DFBAAC"
+                    },
+                    "activityBar": {"surface": "var(--bg-sidebar)", "foreground": "var(--text-secondary)", "active": "var(--accent-main)"}
+                },
+                "dark": {
+                    "scene": "assets/thinking.webp",
+                    "colors": {
+                        "--color-scheme": "dark",
+                        "--bg-main": "#25271F", "--bg-panel": "#292C23", "--bg-sidebar": "#21241C",
+                        "--bg-subtle": "#2E3226", "--bg-input": "#2E3226", "--bg-hover": "#373F2D",
+                        "--text-main": "#F0EBD8", "--text-secondary": "#D2CFBA", "--text-muted": "#B3B69F", "--text-inverse": "#202819",
+                        "--accent-main": "#C0D498", "--accent-bg": "#38472E", "--accent-text": "#DBEABB",
+                        "--border-color": "#474B3A", "--border-strong": "#70755D", "--border-accent": "#C0D498",
+                        "--selection-bg": "#475638", "--shadow-color": "#13160F",
+                        "--status-info": "#D4E5B9", "--status-info-bg": "#35412C", "--status-info-border": "#607051",
+                        "--status-success": "#C2DDA8", "--status-success-bg": "#303D2B", "--status-success-border": "#56684B",
+                        "--status-warning": "#EED690", "--status-warning-bg": "#423D29", "--status-warning-border": "#786C43",
+                        "--status-danger": "#F2B8A5", "--status-danger-bg": "#46322C", "--status-danger-border": "#78534A"
+                    },
+                    "activityBar": {"surface": "var(--bg-sidebar)", "foreground": "var(--text-secondary)", "active": "var(--accent-main)"}
+                }
+            }
+        }
+    ]
+}
