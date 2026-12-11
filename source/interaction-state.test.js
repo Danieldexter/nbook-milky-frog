@@ -1,6 +1,6 @@
 import {describe, expect, test} from "bun:test";
 import {createTodayReader, todayWords} from "./host.js";
-import {blinkScale, dailyMood, eyeTarget, IdleClock, mixLook, nightAt, PHRASES, phrase, thinkingLook} from "./interaction-state.js";
+import {blinkScale, ClickBurst, dailyMood, daydream, deskHit, eyeTarget, frogWords, IdleClock, interactionLevel, laughPose, LEVELS, localPoint, Milestones, mixLook, nightAt, PHRASES, phrase, pupilLook, thinkingLook} from "./interaction-state.js";
 
 describe("奶蛙的眼睛与今日状态", () => {
     test("任意方向按欧氏距离限制眼球，中心不产生 NaN", () => {
@@ -57,6 +57,88 @@ describe("奶蛙的眼睛与今日状态", () => {
         expect(thinkingLook(900)).toEqual({x: 2, y: 0});
         expect(thinkingLook(1800)).toEqual({x: 0, y: -2});
         expect(Math.hypot(...Object.values(thinkingLook(3000)))).toBeCloseTo(2);
+    });
+});
+
+describe("v1.3.0 档位与桌前节拍", () => {
+    test("quiet 保留基础角色但关扩展，playful 默认，chaotic 才开放二段和破防彩蛋", () => {
+        expect(interactionLevel(undefined)).toBe("playful");
+        expect(interactionLevel("quiet")).toBe("quiet");
+        expect(Object.values(LEVELS.quiet).every((value) => value === false)).toBe(true);
+        expect(LEVELS.playful).toMatchObject({welcome: true, lamp: true, bubbles: true, milestones: true, cross: false, melt: false, secondLaugh: false});
+        expect(Object.values(LEVELS.chaotic).every(Boolean)).toBe(true);
+    });
+    test("准确重复 1/2/1/2/1/2/1，二段在2500ms开始且每帧时长缩短25%", () => {
+        const starts = [0, 110, 240, 340, 475, 575, 730, 970];
+        expect(starts.map((time) => laughPose(time, "playful").frame)).toEqual([1, 2, 1, 2, 1, 2, 1, 1]);
+        expect(starts.slice(0, 7).map((time) => laughPose(time, "playful").next)).toEqual([110, 130, 100, 135, 100, 155, 240]);
+        expect(laughPose(2499, "chaotic")).toMatchObject({second: false, next: 1});
+        expect(laughPose(2500, "chaotic")).toMatchObject({frame: 1, second: true, next: 82.5});
+        expect(laughPose(2582.5, "chaotic")).toMatchObject({frame: 2, second: true, next: 97.5});
+        expect(laughPose(5000, "playful").second).toBe(false);
+        expect(laughPose(99999, "chaotic", true)).toEqual({frame: 2, second: false, next: null, beat: 0});
+    });
+    test("奶蛙和灯绳以真实图框换算，互斥且图框外、零尺寸均不命中", () => {
+        const bounds = {left: 100, top: 200, width: 372.5, height: 260.5};
+        expect(deskHit(bounds, 100 + 745 * .7 / 2, 200 + 521 * .4 / 2)).toBe("frog");
+        expect(deskHit(bounds, 100 + 253 / 2, 200 + 260 / 2)).toBe("lamp");
+        expect(deskHit(bounds, 99, 300)).toBeNull();
+        expect(deskHit(bounds, 300, 465)).toBeNull();
+        expect(deskHit({...bounds, width: 0}, 200, 300)).toBeNull();
+    });
+    test("同角色3秒滑动窗口第五次融化，2800ms后回弹，恢复前点击不续命", () => {
+        const burst = new ClickBurst();
+        for (const now of [0, 500, 1000, 1500]) expect(burst.tap(now)).toEqual({phase: "rest", triggered: false});
+        expect(burst.tap(2000)).toEqual({phase: "melted", triggered: true});
+        expect(burst.tap(4000)).toEqual({phase: "melted", triggered: false});
+        expect(burst.phase(4799)).toBe("melted");
+        expect(burst.phase(4800)).toBe("recover");
+        expect(burst.phase(5160)).toBe("rest");
+        burst.reset();
+        for (const now of [0, 751, 1502, 2253, 3004]) expect(burst.tap(now).triggered).toBe(false);
+        expect(burst.tap(3500).triggered).toBe(true);
+    });
+    test("只有chaotic鼻梁热区让左右瞳孔向内收敛，移开后回到正常欧氏半径", () => {
+        for (const [kind, x, y] of [["book", 128, 70], ["peeker", 110, 48]]) {
+            const look = pupilLook(kind, x, y, "chaotic");
+            expect(look.x + look.cross).toBe(3.5);
+            expect(look.x - look.cross).toBe(-3.5);
+            expect(pupilLook(kind, x, y, "playful").cross).toBe(0);
+            const away = pupilLook(kind, x + 1000, y + 500, "chaotic");
+            expect(away.cross).toBe(0);
+            expect(Math.hypot(away.x, away.y)).toBeLessThanOrEqual(2.5);
+        }
+    });
+    test("书房60秒、探头180秒才偶发放空，缓慢上漂后回到普通眼神", () => {
+        expect(daydream(59_999, "book").active).toBe(false);
+        expect(daydream(60_000, "book").active).toBe(true);
+        expect(daydream(61_700, "book").y).toBe(-2.5);
+        expect(daydream(63_400, "book").active).toBe(false);
+        expect(daydream(179_999, "peeker").active).toBe(false);
+        expect(daydream(180_000, "peeker").active).toBe(true);
+    });
+    test("休息与抬头相位按实际头部矩阵命中鼻梁，不使用整个SVG未偏移的中心", () => {
+        for (const offset of [96 * .38, 96 * .04]) {
+            const matrix = {a: .5, b: 0, c: 0, d: .5, e: 200, f: 500 + offset * .5};
+            const point = localPoint(matrix, 200 + 110 * .5, matrix.f + 48 * .5);
+            expect(point.x).toBeCloseTo(110, 10);
+            expect(point.y).toBeCloseTo(48, 10);
+            expect(pupilLook("peeker", point.x, point.y, "chaotic").cross).toBe(3.5);
+        }
+        expect(localPoint({a: 0, b: 0, c: 0, d: 0, e: 0, f: 0}, 10, 10)).toBeNull();
+    });
+    test("首个有效today为会话基线，一次跨多档只交最高档，下降与热重装不重复", () => {
+        const milestones = new Milestones();
+        expect(milestones.observe(null)).toBeNull();
+        expect(milestones.observe(8000)).toBeNull();
+        expect(milestones.observe(8100)).toBe(100);
+        expect(milestones.observe(10001)).toBe(2000);
+        expect([...milestones.seen]).toEqual([100, 500, 1000, 2000]);
+        expect(milestones.observe(8500)).toBeNull();
+        const nextDynamicLayer = milestones;
+        expect(nextDynamicLayer.observe(10100)).toBeNull();
+        expect(frogWords("milestone", {amount: 500, english: true})).toContain("+500 words");
+        expect(frogWords("melt", {random: () => 0})).toBe("被你戳扁了，满意了吗");
     });
 });
 

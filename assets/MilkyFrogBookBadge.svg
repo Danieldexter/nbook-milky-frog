@@ -7,14 +7,16 @@
     <circle cx="106" cy="70" r="11" fill="#98C57B" stroke="#232B18" stroke-width="3.5"/>
     <circle cx="150" cy="70" r="11" fill="#98C57B" stroke="#232B18" stroke-width="3.5"/>
     <g class="frog-pupils">
-      <circle cx="107" cy="70" r="5.2" fill="#181818"/>
-      <circle cx="149" cy="70" r="5.2" fill="#181818"/>
+      <circle class="frog-pupil-left" cx="107" cy="70" r="5.2" fill="#181818"/>
+      <circle class="frog-pupil-right" cx="149" cy="70" r="5.2" fill="#181818"/>
     </g>
+    <g class="frog-dazed" display="none" stroke="#232B18" stroke-width="3" stroke-linecap="round"><path d="M102 65 L112 75 M112 65 L102 75 M144 65 L154 75 M154 65 L144 75"/></g>
     <g class="frog-lids" display="none" fill="#FDD649" stroke="#232B18" stroke-width="3.5">
       <path d="M95 70 A11 11 0 0 1 117 70 Z"/>
       <path d="M139 70 A11 11 0 0 1 161 70 Z"/>
     </g>
   </g>
+  <g class="frog-cheeks" display="none" fill="#E8A46C"><ellipse cx="98" cy="88" rx="7" ry="4"/><ellipse cx="158" cy="88" rx="7" ry="4"/></g>
   <g class="frog-tired" display="none" fill="none" stroke="rgba(75,94,46,.35)" stroke-width="4" stroke-linecap="round">
     <path d="M96 84 Q106 89 116 84"/><path d="M140 84 Q150 89 160 84"/>
   </g>

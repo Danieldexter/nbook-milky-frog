@@ -34,6 +34,7 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
     --frog-mark: url("./assets/MilkyFrogMiniIcon.svg");
     --frog-badge: url("./assets/MilkyFrogBookBadge.svg");
     --frog-desk: url("./assets/milky-frog-desk.png");
+    --frog-desk-mask: url("./assets/MilkyFrogDeskMask.svg");
 
     /* 复用 nbook 的结构与测量，不改变分栏、路由或编辑器设置。 */
     --border-w: var(--border-width);
@@ -163,7 +164,8 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
     }
 
     /* 品牌保持宿主的读屏名称和测量盒，替换图形，不替换交互节点。 */
-    & :is(.nb-brand-mark, .nb-brand-lockup) {
+    & :is(.nb-brand-mark, .nb-brand-lockup):not(.editor-group__mark) {
+        -webkit-mask: none;
         mask: none;
         background: var(--frog-mark) center / contain no-repeat;
     }
@@ -177,8 +179,24 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
         position: absolute;
         inset: 0;
         background-color: currentColor;
+        -webkit-mask: url("./assets/wordmark.svg") center / contain no-repeat;
         mask: url("./assets/wordmark.svg") center / contain no-repeat;
         pointer-events: none;
+    }
+    &[data-milky-frog-level]:not([data-milky-frog-level="quiet"]) {
+        & .nb-brand-mark:not(.editor-group__mark) { transition: transform 180ms cubic-bezier(.34, 1.56, .64, 1); }
+        & .nb-brand-mark:not(.editor-group__mark):hover { transform: translateY(-2px) rotate(-10deg); }
+        & .nb-brand-lockup { background-image: none; }
+        & .nb-brand-lockup::before {
+            content: ""; position: absolute; left: 0; top: 2%; height: 96%; aspect-ratio: 1;
+            background: var(--frog-mark) center / contain no-repeat; pointer-events: none;
+            transition: transform 180ms cubic-bezier(.34, 1.56, .64, 1);
+        }
+        & .nb-brand-lockup:hover::before { transform: translateY(-2px) rotate(-10deg); }
+        & :is([data-tool-indicator], .workbench-tool-strip__indicator) { transition-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+        & :where([data-nb-button-variant="primary"], button[class~="bg-[var(--accent-main)]"], [data-continue], [data-shelf-create]:not(.shelf-ghost)) {
+            transition-timing-function: cubic-bezier(.34, 1.56, .64, 1);
+        }
     }
 
     /* 书房：黄色通栏，统计、摘录、徽章和书卡继续显示真实数据。 */
@@ -227,7 +245,7 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
         width: 168px;
         aspect-ratio: 1;
         border-radius: var(--radius-badge);
-        box-shadow: var(--shadow-lg);
+        box-shadow: none;
     }
     & .shelf-desk__mood { opacity: 0; }
     & [data-shelf-mascot]::before {
@@ -237,6 +255,8 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
         background: var(--frog-badge) center / contain no-repeat;
         pointer-events: none;
     }
+    /* 静态贴图与动态 SVG 按同一透明轮廓投影，宿主盒不再另外画圆角阴影。 */
+    & [data-shelf-mascot]::before, & .milky-frog-figure--book > svg { filter: drop-shadow(4px 4px 0 var(--frog-shadow-ink)); }
     & .shelf-desk__companion { z-index: 1; }
     & .bookshelf-page__tools { gap: 10px; padding-block: 3px 5px; }
     & .bookshelf-page__tools :is([role="radiogroup"], [role="combobox"]) {
@@ -284,16 +304,16 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
         display: grid;
         grid-template-columns: minmax(0, max-content) max-content minmax(0, 1fr);
         grid-template-rows: auto auto 1fr;
+        padding-inline-end: 28px;
         column-gap: 8px;
         align-items: start;
     }
-    & .book-card__text > .book-card__title { grid-column: 1; min-width: 0; overflow: hidden; padding-right: 0; text-overflow: ellipsis; white-space: nowrap; }
+    & .book-card__text:has(> .milky-frog-open-badge) > .book-card__title { grid-column: 1; min-width: 0; overflow: hidden; padding-right: 0; text-overflow: ellipsis; white-space: nowrap; }
     & .book-card__text > :is(.book-card__blurb, .book-card__foot) { grid-column: 1 / -1; }
     & .book-card__text > .book-card__foot { align-self: end; }
     & .milky-frog-open-badge {
         grid-area: 1 / 2;
         margin-block-start: 2px;
-        margin-inline-end: 18px;
         padding: 2px 7px;
         border: 1px solid var(--frog-on-color);
         border-radius: 999px;
@@ -346,7 +366,7 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
     & .welcome-page { display: flex; flex-direction: column; min-height: 100%; max-width: 800px; padding: 48px 40px 0; }
     & .welcome-page__head, & .welcome-page__columns { margin-bottom: 28px; }
     & .welcome-page__title { font-family: var(--font-ui); font-weight: 800; }
-    & .welcome-page::after {
+    & .welcome-page::after, & .milky-frog-desk-stage {
         content: "";
         display: block;
         flex: none;
@@ -358,18 +378,55 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
         background: var(--frog-desk) right bottom / contain no-repeat;
         pointer-events: none;
     }
+    & .welcome-page[data-milky-frog-desk-live]::after { display: none; }
+    & .milky-frog-desk-stage { position: relative; isolation: isolate; background: none; }
+    & .milky-frog-desk-stage, & .milky-frog-desk-stage * { pointer-events: none; }
+    & :is(.milky-frog-desk-scenery, .milky-frog-desk-body, .milky-frog-desk-stage > svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+    & .milky-frog-desk-scenery { background: var(--frog-desk) center / contain no-repeat; }
+    & .milky-frog-desk-body {
+        display: none;
+        -webkit-mask: var(--frog-desk-mask) center / 100% 100% no-repeat;
+        mask: var(--frog-desk-mask) center / 100% 100% no-repeat;
+    }
+    & .milky-frog-desk-body > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    & .milky-frog-desk-body > img[hidden] { display: none; }
+    & .milky-frog-desk-stage:is([data-desk-laughing], [data-desk-celebrating]) .milky-frog-desk-scenery {
+        -webkit-mask-image: linear-gradient(#fff, #fff), var(--frog-desk-mask);
+        -webkit-mask-size: 100% 100%;
+        -webkit-mask-composite: xor;
+        mask-image: linear-gradient(#fff, #fff), var(--frog-desk-mask);
+        mask-size: 100% 100%;
+        mask-composite: exclude;
+    }
+    & .milky-frog-desk-stage:is([data-desk-laughing], [data-desk-celebrating]) .milky-frog-desk-body { display: block; }
+    & .milky-frog-desk-stage[data-laugh-frame="0"] .milky-frog-desk-scenery { -webkit-mask: none; mask: none; }
+    & .milky-frog-desk-light { opacity: 0; }
+    & .milky-frog-desk-stage[data-lamp-on="true"] .milky-frog-desk-light { opacity: .22; }
+    & .milky-frog-desk-stage[data-desk-dark="true"][data-lamp-on="true"] .milky-frog-desk-light { opacity: .34; }
+    & .milky-frog-desk-stage[data-desk-dark="true"][data-lamp-on="false"] :is(.milky-frog-desk-scenery, .milky-frog-desk-body) { filter: brightness(.32) saturate(.7); }
+    & .milky-frog-desk-night-eyes, & .milky-frog-desk-laugh-marks { display: none; }
+    & .milky-frog-desk-stage[data-night-eyes] .milky-frog-desk-night-eyes { display: inline; filter: drop-shadow(0 0 5px #98C57B); }
+    & .milky-frog-desk-stage[data-laugh-second] .milky-frog-desk-laugh-marks { display: inline; }
+    & .milky-frog-desk-sticker, & .milky-frog-desk-bubble {
+        position: absolute; box-sizing: border-box; padding: 3px 6px;
+        border: 2px solid var(--frog-on-color); border-radius: 7px;
+        background: var(--frog-on-olive); color: var(--frog-on-color);
+        box-shadow: 2px 2px 0 var(--frog-shadow-ink); font: 700 12px / 16px var(--font-ui);
+        max-width: 85%; overflow-wrap: anywhere;
+    }
+    & .milky-frog-desk-bubble { right: 0; top: 17%; font-weight: 500; }
     & :is([data-welcome-new-chapter], .acv-notice-card__actions > [data-availability-action]:first-child) { background: var(--accent-yellow); color: var(--frog-on-color); }
     & :is([data-welcome-new-chapter], .acv-notice-card__actions > [data-availability-action]:first-child):enabled:hover { background: var(--bg-chrome-yellow); color: var(--ink); }
 
-    /* 探头占独立 flex 留白，不叠在可编辑正文、滚动条或按钮上。 */
-    & .milky-frog-peeker-zone { position: relative; flex: 0 0 96px; height: 96px; overflow: clip; background: var(--bg-canvas); pointer-events: none; }
+    /* 探头与左侧气泡共用紧凑单行；气泡出现不改变正文视口的高度。 */
+    & .milky-frog-peeker-zone { position: relative; flex: 0 0 36px; height: 36px; overflow: clip; background: var(--bg-canvas); pointer-events: none; }
     & .milky-frog-peeker-zone[hidden] { display: none; }
     & .milky-frog-peeker-zone > :is(svg, .milky-frog-figure) {
         position: absolute;
         right: 24px;
         bottom: -1px;
-        width: 110px;
-        height: 48px;
+        width: 96px;
+        height: 42px;
         pointer-events: none;
     }
     & .milky-frog-peeker-zone .frog-peek-head {
@@ -402,6 +459,9 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
     & :is(.milky-frog-figure, .milky-frog-edge) .frog-hit * { pointer-events: fill; cursor: pointer; }
     & .milky-frog-figure:focus-visible { outline: 2px solid var(--accent-main); outline-offset: 3px; border-radius: var(--radius-badge); }
     & .frog-squish { transform-box: fill-box; transform-origin: bottom center; }
+    & .milky-frog-figure[data-frog-melted] .frog-pupils { display: none; }
+    & .milky-frog-figure[data-frog-melted] .frog-dazed, & .milky-frog-figure[data-frog-milestone] .frog-cheeks { display: inline; }
+    & .milky-frog-figure:is([data-frog-melted], [data-frog-recovering]) > svg { overflow: visible; }
     & .milky-frog-bubble {
         position: absolute;
         z-index: 4;
@@ -427,8 +487,19 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
     }
     & .milky-frog-bubble--book { bottom: calc(100% + 12px); right: 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); }
     & .milky-frog-bubble--book::after { right: 30px; bottom: -6px; transform: rotate(45deg); }
-    & .milky-frog-bubble--peeker { right: 12px; bottom: 62px; width: max-content; max-width: min(260px, calc(100% - 24px)); }
-    & .milky-frog-bubble--peeker::after { right: 61px; bottom: -6px; transform: rotate(45deg); }
+    & .milky-frog-bubble--peeker {
+        right: 132px;
+        top: 50%;
+        bottom: auto;
+        width: max-content;
+        max-width: min(260px, calc(100% - 144px));
+        max-height: 36px;
+        padding: 3px 8px;
+        font-size: 11px;
+        line-height: 13px;
+        transform: translateY(-50%);
+    }
+    & .milky-frog-bubble--peeker::after { right: -6px; top: 50%; bottom: auto; transform: translateY(-50%) rotate(-45deg); }
     & .milky-frog-thinking { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 5px; max-width: 100%; color: var(--text-secondary); font: 12px / 18px var(--font-ui); white-space: nowrap; pointer-events: none; }
     & .milky-frog-thinking svg { display: block; flex: none; width: 36px; height: 18px; }
     /* 仅在本会话的奶蛙状态确实已挂载时替换加载图标，原状态文字和其它工具进度保留。 */
@@ -475,8 +546,21 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
     & .acv-notice-card { position: relative; pointer-events: auto; }
     & .nb-notification { border: var(--border-ink); border-radius: var(--radius-md); background: var(--bg-canvas); color: var(--ink); box-shadow: var(--shadow-md); }
     & .nb-notification :is([data-notification-action], [data-notification-detail]) { padding: 4px 8px; background: var(--accent-mint); color: var(--frog-on-color); }
-    /* 入口按真实模型卡片的几何计算避让，保留通知的模态与读屏语义。 */
-    & [data-notification-stack][data-milky-frog-toast-safe] { bottom: var(--milky-frog-toast-bottom); top: auto; max-height: var(--milky-frog-toast-height); overflow-y: auto; }
+    /* 仅统计提示脱离 flex 排列；原卡片仍在宿主 region/inert 内，其他通知保留原队列。 */
+    & .nb-notification[data-milky-frog-toast-safe] {
+        position: fixed;
+        box-sizing: border-box;
+        left: var(--milky-frog-toast-x, 16px);
+        top: var(--milky-frog-toast-y, 16px);
+        right: auto;
+        bottom: auto;
+        width: var(--milky-frog-toast-width, min(416px, calc(100vw - 32px)));
+        min-width: 0;
+        min-height: 0;
+        max-height: var(--milky-frog-toast-height, calc(100vh - 32px));
+        overflow: auto;
+        overflow-wrap: anywhere;
+    }
 
     @container milky-frog-shelf (max-width: 780px) {
         & .shelf-desk__grid, & .shelf-desk--empty .shelf-desk__grid { grid-template-columns: minmax(0, 1fr) 104px; }
@@ -487,11 +571,13 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
     @container milky-frog-editor (max-width: 560px) {
         & .welcome-page { padding: 32px 24px 0; }
         & .welcome-page__columns { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-        & .welcome-page::after { width: min(50cqi, 240px); max-width: 100%; margin-block-start: 24px; margin-inline-end: -24px; }
+        & .welcome-page::after, & .milky-frog-desk-stage { width: min(50cqi, 240px); max-width: 100%; margin-block-start: 24px; margin-inline-end: -24px; }
     }
     @container milky-frog-editor (max-width: 360px) {
         & .milky-frog-peeker-zone, & .welcome-page::after { display: none; }
         & .welcome-page { padding-bottom: 32px; }
+        & .welcome-page:has(> .milky-frog-desk-stage) { padding-inline: 16px; }
+        & .milky-frog-desk-stage { width: min(100%, 240px); max-width: 100%; margin-block-start: 16px; margin-inline: auto 0; }
     }
     @media (max-width: 600px) {
         & .bookshelf-page__column { gap: 28px; padding-inline: 16px; }
@@ -501,7 +587,7 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
         & .bookshelf-page__tools [data-nb-button-variant] { max-width: 100%; }
         & .book-card { gap: 12px; padding: 16px; }
         & .book-card__title { font-size: 17px; }
-        & .milky-frog-open-badge { margin-inline-end: 14px; padding-inline: 5px; font-size: 10px; }
+        & .milky-frog-open-badge { padding-inline: 5px; font-size: 10px; }
         & .shelf-desk__continue { max-width: 100%; white-space: normal; height: auto; min-height: 32px; }
         & [data-notification-stack] { max-width: calc(100vw - 32px); }
     }
@@ -509,8 +595,12 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
     @media (prefers-reduced-motion: reduce) {
         & :is(.frog-peek-head, .milky-frog-edge) { transition: none; }
         & :is([data-nb-button-variant], .book-card, .shelf-ghost, .acv-welcome__starter, .acv-welcome__card, .milky-frog-peeker-zone > svg) { transition: none; transform: none; }
+        & .nb-brand-mark:not(.editor-group__mark), & .nb-brand-lockup::before { transition: none !important; transform: none !important; }
+        & :is(.milky-frog-desk-sticker, .milky-frog-desk-laugh-marks) { display: none; }
     }
     @media (prefers-contrast: more), (forced-colors: active) {
-        & [data-shelf-mascot]::before, & .welcome-page::after, & .milky-frog-peeker-zone { display: none; }
+        & [data-shelf-mascot]::before, & .welcome-page::after, & .milky-frog-peeker-zone, & .milky-frog-desk-stage { display: none; }
+        & .shelf-desk__mood { opacity: 1; }
+        & :is(.milky-frog-figure--book, .milky-frog-bubble--book) { display: none; }
     }
 }

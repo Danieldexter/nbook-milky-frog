@@ -1,7 +1,9 @@
 import manifest from "../package.json" with {type: "json"};
 
-const contribution = manifest.contributes.find((item) => item.capability === "settings.properties");
+const contribution = manifest.contributes.find((item) => item.id === "danieldexter.milky-frog/dynamicInteractions");
 export const dynamicSetting = Object.freeze({key: contribution.id, declaration: contribution.declaration});
+const levelContribution = manifest.contributes.find((item) => item.id === "danieldexter.milky-frog/interactionLevel");
+export const levelSetting = Object.freeze({key: levelContribution.id, declaration: levelContribution.declaration});
 export const SKIN = "danieldexter.milky-frog.study";
 
 export function isActive(root) {

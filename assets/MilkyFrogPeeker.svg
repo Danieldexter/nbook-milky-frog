@@ -5,10 +5,12 @@
   <circle cx="80" cy="48" r="13.5" fill="#98C57B" stroke="#232B18" stroke-width="4"/>
   <circle cx="140" cy="48" r="13.5" fill="#98C57B" stroke="#232B18" stroke-width="4"/>
   <g class="frog-pupils">
-    <circle cx="80" cy="48" r="6.2" fill="#181818"/>
-    <circle cx="140" cy="48" r="6.2" fill="#181818"/>
+    <circle class="frog-pupil-left" cx="80" cy="48" r="6.2" fill="#181818"/>
+    <circle class="frog-pupil-right" cx="140" cy="48" r="6.2" fill="#181818"/>
   </g>
-  <path d="M92 70 H128" stroke="#232B18" stroke-width="4.5" stroke-linecap="round"/>
+  <g class="frog-dazed" display="none" stroke="#232B18" stroke-width="3" stroke-linecap="round"><path d="M75 43 L85 53 M85 43 L75 53 M135 43 L145 53 M145 43 L135 53"/></g>
+  <g class="frog-cheeks" display="none" fill="#E8A46C"><ellipse cx="69" cy="67" rx="7" ry="4"/><ellipse cx="151" cy="67" rx="7" ry="4"/></g>
+  <path class="frog-mouth" d="M92 70 H128" stroke="#232B18" stroke-width="4.5" stroke-linecap="round"/>
   <path class="frog-hit" d="M46 96 C48 44 68 12 110 12 C152 12 172 44 174 96 Z" fill="transparent"/>
   </g>
   <g class="frog-claws" fill="#6B603F" stroke="#232B18" stroke-width="4.5" stroke-linejoin="round">

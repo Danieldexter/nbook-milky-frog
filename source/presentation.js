@@ -2,13 +2,15 @@
 import peekerSvg from "../assets/MilkyFrogPeeker.svg" with {type: "text"};
 import {isActive} from "./host.js";
 import {inlineLinkParts} from "./inline-links.js";
+import {clearToast, isStatisticsNotice, layoutToasts} from "./notifications.js";
+import {watchStructure} from "./structure.js";
 import {svgNode} from "./svg.js";
 
 const SOURCE = "data-milky-frog-source";
 const VIEW = "data-milky-frog-view";
 const EXCERPTS = ".shelf-desk__piece-excerpt:not([data-milky-frog-view])";
 const TEXT_CONTAINERS = "[data-book-card], [data-shelf-recent], [data-notification-stack]";
-const STRUCTURE = `${TEXT_CONTAINERS}, .markdown-control-root, .acv-notice-card`;
+const GEOMETRY = ".markdown-control-root, .acv-notice-card, [data-agent-composer], [data-notification-stack], [data-header-title], [data-workbench-titlebar], [data-workbench-status-bar], [data-editor-group-head], [data-editor-content], .markdown-toolbar, [data-rail], [data-panel-name]";
 
 export function installPresentation(doc) {
     const root = doc.documentElement;
@@ -18,40 +20,30 @@ export function installPresentation(doc) {
     const excerptText = new WeakMap();
     const peekers = new Map();
     const stacks = new Set();
+    const notices = new Map();
     const measured = new Set();
+    const containers = new Set();
+    const dirty = new Set();
+    let structure = null;
+    let structureDirty = false;
     let active = false;
     let stopped = false;
     let frame = 0;
 
-    function clearStack(stack) {
-        stack.removeAttribute("data-milky-frog-toast-safe");
-        stack.style.removeProperty("--milky-frog-toast-bottom");
-        stack.style.removeProperty("--milky-frog-toast-height");
-    }
     function layout() {
-        frame = 0;
         if (stopped || !active) return;
         for (const [host, zone] of peekers) {
             const bounds = host.getBoundingClientRect();
             zone.hidden = bounds.height < 240 || bounds.width < 360;
         }
-        const cards = [...doc.querySelectorAll(".acv-notice-card")].map((card) => card.getBoundingClientRect())
-            .filter((bounds) => bounds.width > 0 && bounds.height > 0);
-        for (const stack of stacks) {
-            clearStack(stack);
-            const bounds = stack.getBoundingClientRect();
-            const blockers = cards.filter((card) => bounds.left < card.right && bounds.right > card.left && bounds.bottom > card.top && bounds.top < card.bottom);
-            if (blockers.length === 0) continue;
-            const top = Math.min(...blockers.map((card) => card.top)) - 12;
-            stack.style.setProperty("--milky-frog-toast-bottom", `${Math.ceil(win.innerHeight - top)}px`);
-            stack.style.setProperty("--milky-frog-toast-height", `${Math.max(48, Math.floor(top - 48))}px`);
-            stack.setAttribute("data-milky-frog-toast-safe", "");
-        }
+        layoutToasts(doc, notices, [...measured], stacks);
     }
-    function requestLayout() { if (frame === 0) frame = win.requestAnimationFrame(layout); }
+    function requestLayout() {
+        if (frame === 0 && active && !stopped) frame = win.requestAnimationFrame(flush);
+    }
     const resizeObserver = new win.ResizeObserver(requestLayout);
     function syncGeometry() {
-        const next = new Set(doc.querySelectorAll(".markdown-control-root, .acv-notice-card, [data-notification-stack], [data-agent-composer]"));
+        const next = new Set(structure.nodes(GEOMETRY));
         for (const node of measured) {
             if (next.has(node)) continue;
             resizeObserver.unobserve(node);
@@ -62,7 +54,6 @@ export function installPresentation(doc) {
             resizeObserver.observe(node);
             measured.add(node);
         }
-        requestLayout();
     }
     function span(kind, className) {
         const node = doc.createElement("span");
@@ -80,16 +71,19 @@ export function installPresentation(doc) {
         for (const [source, view] of excerpts) removeExcerpt(source, view);
         for (const zone of peekers.values()) zone.remove();
         peekers.clear();
-        for (const stack of stacks) clearStack(stack);
+        for (const [node, hadStyle] of notices) clearToast(node, hadStyle);
+        notices.clear();
         stacks.clear();
+        contentObserver.disconnect(); containers.clear(); dirty.clear();
+        structure?.stop(); structure = null; structureDirty = false;
         resizeObserver.disconnect(); measured.clear();
         win.cancelAnimationFrame(frame); frame = 0;
     }
-    function reconcile() {
+    function reconcile(container) {
         for (const [source, record] of books) {
             if (!source.isConnected || !record.card.contains(source) || !source.matches(".book-card__running")) removeBook(source, record);
         }
-        for (const card of doc.querySelectorAll("[data-book-card]")) {
+        for (const card of container.matches("[data-book-card]") ? [container] : []) {
             const source = card.querySelector(".book-card__foot > .book-card__running");
             const title = card.querySelector(".book-card__title");
             if (source === null || title === null) continue;
@@ -110,9 +104,9 @@ export function installPresentation(doc) {
             if (source.nextSibling !== record.time) source.after(record.time);
         }
         for (const [source, view] of excerpts) {
-            if (!source.isConnected || !source.matches(EXCERPTS)) removeExcerpt(source, view);
+            if (!source.isConnected || !source.matches(EXCERPTS) || source.closest("[data-shelf-recent]") === null) removeExcerpt(source, view);
         }
-        for (const source of doc.querySelectorAll(EXCERPTS)) {
+        for (const source of container.matches("[data-shelf-recent]") ? container.querySelectorAll(EXCERPTS) : []) {
             const raw = source.textContent ?? "";
             const parts = inlineLinkParts(raw);
             let view = excerpts.get(source);
@@ -135,44 +129,76 @@ export function installPresentation(doc) {
             }
             if (source.nextSibling !== view) source.after(view);
         }
+        if (container.matches("[data-notification-stack]")) {
+            for (const node of container.querySelectorAll(".nb-notification")) {
+                if (!isStatisticsNotice(node) || notices.has(node)) continue;
+                notices.set(node, node.hasAttribute("style"));
+            }
+        }
+    }
+    function changed(records) {
+        for (const record of records) {
+            const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+            if (target?.closest(`[${VIEW}]`)) continue;
+            const nodes = [...record.addedNodes, ...record.removedNodes];
+            if (nodes.length > 0 && nodes.every((node) => node.nodeType === 1 && node.hasAttribute(VIEW))) continue;
+            const container = target?.closest(TEXT_CONTAINERS);
+            if (container !== null && container !== undefined) dirty.add(container);
+        }
+        if (dirty.size > 0) requestLayout();
+    }
+    function syncStructure() {
+        structureDirty = false;
+        const next = new Set(structure.nodes(TEXT_CONTAINERS));
+        contentObserver.disconnect();
+        for (const node of next) {
+            if (!containers.has(node)) dirty.add(node);
+            contentObserver.observe(node, {childList: true, characterData: true, subtree: true,
+                attributes: true, attributeFilter: ["class", "aria-label", "aria-labelledby"]});
+        }
+        containers.clear(); for (const node of next) containers.add(node);
+        for (const [source, record] of books) if (!source.isConnected) removeBook(source, record);
+        for (const [source, view] of excerpts) if (!source.isConnected) removeExcerpt(source, view);
         for (const [host, zone] of peekers) {
             if (!host.isConnected || zone.parentElement !== host) { zone.remove(); peekers.delete(host); }
         }
-        for (const host of doc.querySelectorAll(".markdown-control-root")) {
+        for (const host of structure.nodes(".markdown-control-root")) {
             if (peekers.has(host)) continue;
             const zone = doc.createElement("div");
-            zone.className = "milky-frog-peeker-zone";
-            zone.setAttribute(VIEW, "peeker");
-            zone.append(svgNode(doc, peekerSvg));
-            host.append(zone); peekers.set(host, zone);
+            zone.className = "milky-frog-peeker-zone"; zone.setAttribute(VIEW, "peeker");
+            zone.append(svgNode(doc, peekerSvg)); host.append(zone); peekers.set(host, zone);
         }
-        for (const stack of stacks) {
-            if (!stack.isConnected) { clearStack(stack); stacks.delete(stack); }
-        }
-        for (const stack of doc.querySelectorAll("[data-notification-stack]")) stacks.add(stack);
+        stacks.clear();
+        for (const stack of structure.nodes("[data-notification-stack]")) stacks.add(stack);
         syncGeometry();
     }
-    function relevant(records) {
-        return records.some((record) => {
-            const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
-            if (target?.closest(TEXT_CONTAINERS)) return true;
-            return [...record.addedNodes, ...record.removedNodes].some((node) => node.nodeType === 1 && (node.matches(STRUCTURE) || node.querySelector(STRUCTURE)));
-        });
+    function flush() {
+        frame = 0;
+        if (stopped || !active) return;
+        if (structureDirty) syncStructure();
+        for (const container of dirty) if (container.isConnected) reconcile(container);
+        dirty.clear();
+        for (const [node, hadStyle] of notices) {
+            if (node.isConnected && node.closest("[data-notification-stack]") !== null && isStatisticsNotice(node)) continue;
+            clearToast(node, hadStyle); notices.delete(node);
+        }
+        layout();
     }
     function refresh() {
-        contentObserver.disconnect();
         if (stopped) return;
         active = isActive(root);
-        if (!active) clear();
-        else { reconcile(); contentObserver.observe(root, {childList: true, characterData: true, subtree: true}); }
+        if (!active) { clear(); return; }
+        structure = watchStructure(doc, () => { structureDirty = true; requestLayout(); });
+        structureDirty = true;
+        requestLayout();
     }
-    const contentObserver = new win.MutationObserver((records) => { if (relevant(records)) refresh(); });
+    const contentObserver = new win.MutationObserver(changed);
     const skinObserver = new win.MutationObserver(() => { if (active !== isActive(root)) refresh(); });
     skinObserver.observe(root, {attributes: true, attributeFilter: ["data-nb-skin", "data-nb-skin-scene", "style"]});
     win.addEventListener("resize", requestLayout, {passive: true});
     refresh();
     return () => {
-        stopped = true; skinObserver.disconnect(); contentObserver.disconnect();
+        stopped = true; skinObserver.disconnect();
         win.removeEventListener("resize", requestLayout); clear();
     };
 }

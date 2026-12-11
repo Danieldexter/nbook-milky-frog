@@ -1,9 +1,10 @@
 {
     "name": "milky-frog",
     "publisher": "danieldexter",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "description": "奶蛙书房 · 奶油黄、橄榄绿与硬描边的新粗野主义写作主题。",
     "private": true,
+    "devDependencies": {"happy-dom": "21.0.4"},
     "scripts": {"build": "bun source/build.ts", "test": "bun test source"},
     "engines": {"neurobook": ">=0.19.2"},
     "style": "theme.css",
@@ -27,6 +28,25 @@
                 "section": "nbook.appearance",
                 "group": "ui",
                 "order": 100,
+                "applies": "now"
+            }
+        },
+        {
+            "capability": "settings.properties",
+            "id": "danieldexter.milky-frog/interactionLevel",
+            "declaration": {
+                "schema": {"anyOf": [{"type": "string", "const": "quiet"}, {"type": "string", "const": "playful"}, {"type": "string", "const": "chaotic"}]},
+                "default": "playful",
+                "title": {"zh-CN": "奶蛙抽象程度", "en-US": "Milky Frog chaos level"},
+                "choices": [
+                    {"value": "quiet", "title": {"zh-CN": "安静书房", "en-US": "Quiet study"}},
+                    {"value": "playful", "title": {"zh-CN": "轻度摸鱼", "en-US": "Playful"}},
+                    {"value": "chaotic", "title": {"zh-CN": "彻底抽象", "en-US": "Chaotic"}}
+                ],
+                "layers": ["user"],
+                "section": "nbook.appearance",
+                "group": "ui",
+                "order": 101,
                 "applies": "now"
             }
         },
