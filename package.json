@@ -1,7 +1,7 @@
 {
     "name": "milky-frog",
     "publisher": "danieldexter",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "description": "奶蛙书房 · 奶油黄、橄榄绿与硬描边的新粗野主义写作主题。",
     "private": true,
     "devDependencies": {"happy-dom": "21.0.4"},
@@ -14,6 +14,25 @@
             "main": "browser.js",
             "requires": ["nbook.settings/settings"],
             "activationEvents": ["onStartup"]
+        },
+        "server": {
+            "location": "server",
+            "main": "source/assistant.js",
+            "activationEvents": ["onAgentProfile:danieldexter.milky-frog.assistant"],
+            "contributes": [
+                {
+                    "capability": "agent.profiles",
+                    "id": "danieldexter.milky-frog.assistant",
+                    "declaration": {
+                        "name": "奶蛙助手（书房）",
+                        "description": "陪你理大纲、查伏笔、推敲节奏。对它说「捧腹大笑」试试。",
+                        "tools": {"required": [], "optional": ["nbook.agent.read", "nbook.agent.grep", "nbook.agent.glob"]},
+                        "defaultTools": false,
+                        "stickers": {"allowed": ["danieldexter.milky-frog.milky-frog"]},
+                        "starters": [{"text": "奶蛙，捧腹大笑！"}]
+                    }
+                }
+            ]
         }
     },
     "contributes": [
@@ -101,7 +120,7 @@
             "declaration": {
                 "name": "奶蛙",
                 "avatar": "presets/milky-frog/avatar.webp",
-                "profile": "nbook.bots.companion",
+                "profile": "danieldexter.milky-frog.assistant",
                 "persona": "presets/milky-frog/persona.md"
             }
         },
