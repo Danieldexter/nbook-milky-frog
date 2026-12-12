@@ -1,7 +1,7 @@
 const clamp = (n, max) => Math.max(0, Math.min(max, n));
 
 /** 宿主提供独立浮层和角色工厂。action 是可选的相邻操作，不把聊天、设置或编辑器依赖带进来。 */
-export function mountDeskPet(track, {character, size, stepSize, action, readingArea}) {
+export function mountDeskPet(track, {character, size: preferred, minSize = 1, defaultSize, onResize, stepSize, action, readingArea}) {
     const doc = track.ownerDocument;
     const win = doc.defaultView;
     const group = doc.createElement("div");
@@ -13,6 +13,7 @@ export function mountDeskPet(track, {character, size, stepSize, action, readingA
     if (action) group.append(action);
     const now = () => win.performance.now();
     let drag = null;
+    let size = preferred, maxSize = 0;
     // 以左下角为原点，窗口变高时仍能贴着底边走。
     let x = 0, y = 0, maxX = 0, maxY = 0, direction = -1, vertical = 1;
     let lastFrame = 0, restAt = 0, napAt = 0, lastTap = -Infinity;
@@ -106,18 +107,58 @@ export function mountDeskPet(track, {character, size, stepSize, action, readingA
         lastTap = laugh ? -Infinity : now(); napAt = now() + 45_000;
         pose(laugh ? "laugh" : "pat", laugh ? 2000 : 950);
     };
-    let hovering = false, wheelDelta = 0;
+    let hovering = false, wheelDelta = 0, zoom = null;
     // 只接管角色上的组合滚轮，早于宿主在祖先节点处理的字号缩放。
     function onWheel(event) {
-        if ((!event.metaKey && !event.ctrlKey) || !button.contains(event.target) || !event.deltaY) return;
+        if ((!event.metaKey && !event.ctrlKey) || !event.deltaY) { zoom = null; return; }
+        // 贴边放大时角色会从指针下挪开。只有同一落点的连续滚动才沿用起点，移到正文立即交还宿主。
+        const continuing = zoom && zoom.x === event.clientX && zoom.y === event.clientY && now() - zoom.at < 320;
+        if (!button.contains(event.target) && !continuing) { zoom = null; return; }
         event.preventDefault(); event.stopPropagation();
         if (!awake() || drag) return;
+        if (onResize) zoom = {x: event.clientX, y: event.clientY, at: now()};
+        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1;
         if (Math.sign(event.deltaY) !== Math.sign(wheelDelta)) wheelDelta = 0;
-        wheelDelta += event.deltaY;
-        // 与宿主字号的节奏一致：触控板累计 50 个像素换一档，按行或按页的滚轮直接换档。
-        if (event.deltaMode === 0 && Math.abs(wheelDelta) < 50) return;
+        wheelDelta += event.deltaY * unit;
+        if (!onResize) {
+            // 独立接入的宿主也可以继续自行决定每一档的大小。
+            if (!event.deltaMode && Math.abs(wheelDelta) < 50) return;
+            wheelDelta = 0;
+            return stepSize(event.deltaY < 0 ? 1 : -1);
+        }
+        // 按比例缩放，小于一个像素的触控板移动先累积；到边界后反向滚动立即生效。
+        const next = Math.max(minSize, Math.min(maxSize, Math.round(size * 1.25 ** (-wheelDelta / 100))));
+        if (next === size) {
+            if ((size === maxSize && wheelDelta < 0) || (size === minSize && wheelDelta > 0)) wheelDelta = 0;
+            return;
+        }
         wheelDelta = 0;
-        void stepSize(event.deltaY < 0 ? 1 : -1);
+        setSize(next, event);
+        void onResize(next);
+    }
+    let reset;
+    if (onResize && defaultSize !== undefined) {
+        reset = doc.createElement("button");
+        reset.type = "button";
+        reset.className = "desk-pet__reset";
+        reset.popover = "auto";
+        reset.textContent = doc.documentElement.lang.startsWith("en") ? `Reset size (${defaultSize}px)` : `恢复默认大小（${defaultSize}px）`;
+        track.append(reset);
+        button.oncontextmenu = (event) => {
+            event.preventDefault(); event.stopPropagation();
+            if (drag) return;
+            reset.showPopover();
+            reset.style.left = `${clamp(event.clientX, win.innerWidth - reset.offsetWidth - 4)}px`;
+            reset.style.top = `${clamp(event.clientY, win.innerHeight - reset.offsetHeight - 4)}px`;
+            if (doc.activeElement === button) reset.focus({preventScroll: true});
+        };
+        reset.onmousedown = event => event.preventDefault();
+        reset.onclick = (event) => {
+            event.stopPropagation();
+            reset.hidePopover();
+            setSize(defaultSize);
+            void onResize(defaultSize);
+        };
     }
     function watch() {
         if (awake() && !drag && ["walk", "rest"].includes(button.dataset.action)) pose("watch");
@@ -148,26 +189,39 @@ export function mountDeskPet(track, {character, size, stepSize, action, readingA
         napAt = now() + 45_000;
         pose("read", 3200);
     }
-    function fit() {
+    // 只对显示尺寸限幅。窗口变窄时不写回偏好，放宽后自动还原。
+    function fit(pointer) {
         if (stopped) return;
-        const start = maxX <= 0 || maxY < 0;
-        maxX = track.clientWidth - size;
-        maxY = track.clientHeight - size;
-        group.hidden = maxX <= 0 || maxY < 0;
+        const width = track.clientWidth, height = track.clientHeight;
+        const start = !maxSize || group.hidden;
+        maxSize = Math.floor(Math.min(width, height) * .9);
+        group.hidden = maxSize < minSize;
         if (group.hidden) { halt(); cancelDrag(); return; }
+        const next = Math.min(preferred, maxSize);
+        const diff = size - next;
+        if (pointer) {
+            // 以指针下的部位为锚点，连续缩小时鼠标不会滑到正文上。
+            const bounds = track.getBoundingClientRect();
+            x += diff * (pointer.clientX - bounds.left - x) / size;
+            y += diff * (bounds.bottom - pointer.clientY - y) / size;
+        } else {
+            x += diff / 2;
+            if (y > 0) y += diff / 2;
+        }
+        size = next;
+        maxX = width - size;
+        maxY = height - size;
+        track.style.setProperty("--desk-pet-size", `${size}px`);
+        track.style.setProperty("--desk-pet-side-room", `${maxX / 2}px`);
         x = start ? maxX * .16 : clamp(x, maxX);
         y = clamp(y, maxY);
         place(); button.toggleAttribute("data-caption-left", x > maxX / 2);
         if (start) resume();
     }
-    function setSize(next) {
-        if (stopped || size === next) return;
-        // 悬空时以中心缩放，贴底时保留脚底位置，换档不必重启动作。
-        x += (size - next) / 2;
-        if (y > 0) y += (size - next) / 2;
-        size = next;
-        track.style.setProperty("--desk-pet-size", `${size}px`);
-        fit();
+    function setSize(next, pointer) {
+        if (stopped || preferred === next) return;
+        preferred = next;
+        fit(pointer);
     }
     function resume() {
         focused = doc.hasFocus();
@@ -177,19 +231,19 @@ export function mountDeskPet(track, {character, size, stepSize, action, readingA
         walk();
     }
     track.classList.add("desk-pet-track");
-    track.style.setProperty("--desk-pet-size", `${size}px`);
     track.append(group);
-    const resize = new win.ResizeObserver(fit);
+    const resize = new win.ResizeObserver(() => fit());
     resize.observe(track);
     fit();
-    if (stepSize) doc.addEventListener("wheel", onWheel, {capture: true, passive: false});
+    if (onResize || stepSize) doc.addEventListener("wheel", onWheel, {capture: true, passive: false});
     doc.addEventListener("visibilitychange", resume);
     win.addEventListener("blur", resume); win.addEventListener("focus", resume);
     function stop() {
         if (stopped) return;
         stopped = true;
-        resize.disconnect(); halt(); cancelDrag(); group.remove(); action?.remove();
+        resize.disconnect(); halt(); cancelDrag(); group.remove(); action?.remove(); reset?.remove();
         track.style.removeProperty("--desk-pet-size");
+        track.style.removeProperty("--desk-pet-side-room");
         track.classList.remove("desk-pet-track");
         doc.removeEventListener("wheel", onWheel, true);
         doc.removeEventListener("visibilitychange", resume);

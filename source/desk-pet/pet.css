@@ -29,9 +29,21 @@
         display: none;
         position: absolute;
         pointer-events: auto;
-        left: 100%; top: 50%; transform: translateY(-50%);
+        /* 在空间较大的一侧显示入口。窄屏时仅将放不下的部分移回画框。 */
+        --action-edge: calc(100% - var(--desk-pet-gutter, 0px));
+        --overlap: max(0px, 100% + 4px - var(--desk-pet-side-room) - var(--desk-pet-gutter, 0px));
+        left: var(--action-edge); top: 50%; transform: translate(calc(-1 * var(--overlap)), -50%);
         width: max-content;
     }
-    & > [data-caption-left] + * { left: auto; right: 100%; }
+    & > [data-caption-left] + * { left: auto; right: var(--action-edge); transform: translate(var(--overlap), -50%); }
     &:is(:hover, :focus-within) > .desk-pet__body:not([data-action="carry"], [data-action="land"]) + * { display: flex; }
+}
+.desk-pet-track > .desk-pet__reset {
+    position: fixed; inset: auto; margin: 0;
+    pointer-events: auto; cursor: pointer;
+    color: var(--text-main, #232b18); background: var(--bg-panel, #fffdf5);
+    border: 2px solid var(--border-strong, #232b18); border-radius: 8px;
+    box-shadow: 2px 2px 0 var(--shadow-color, #232b18);
+    padding: 7px 12px; font: 600 13px/18px var(--font-ui, system-ui);
+    &:is(:hover, :focus-visible) { background: var(--bg-hover, #e5f1db); }
 }

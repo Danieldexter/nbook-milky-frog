@@ -1,10 +1,20 @@
-# 奶蛙书房 1.5.1 · Milky Frog Study
+# 奶蛙书房 1.5.2 · Milky Frog Study
 
 NeuroBook 的新粗野主义奶蛙主题。暖白纸面配奶油黄顶底栏，深橄榄绿按钮和薄荷绿选中态辅以 2px 描边与硬阴影。支持浅色和深色外观。
 
 打开作品，奶蛙就会在工作台里散步。可以把它拖到左右侧栏，也可以放大它，Markdown 阅读区不会跟着变小。**不想让它走动？在「设置 → 外观 → 奶蛙桌宠」选「关闭」**，原有的探头和欢迎页互动照常保留。
 
-[安装与升级](#安装与升级) · [奶蛙桌宠](#奶蛙桌宠) · [领养奶蛙并开始聊天](#领养奶蛙并开始聊天) · [奶蛙看板娘操作说明](#奶蛙看板娘操作说明) · [奶蛙 Bot 与表情包](#奶蛙-bot-与表情包)
+[安装与升级](#安装与升级) · [巨型奶蛙](#巨型奶蛙) · [奶蛙桌宠](#奶蛙桌宠) · [领养奶蛙并开始聊天](#领养奶蛙并开始聊天) · [奶蛙看板娘操作说明](#奶蛙看板娘操作说明) · [奶蛙 Bot 与表情包](#奶蛙-bot-与表情包)
+
+## 巨型奶蛙
+
+把鼠标放到走动的奶蛙身上，按住 **⌘（Mac）或 Ctrl（Windows / Linux）**，滚轮向上放大、向下缩小。1.5.2 不再限于四档大小。想让它变回小奶蛙？**右键点蛙身 → 恢复默认大小（56px）**。
+
+![在《奶蛙借书记》里打字时，793px 的奶蛙坐在正文旁边看书](docs/giant-frog.png)
+
+- **试试巨型动作**：在章节里打字，它会捧起书；连点两下蛙身，它会捧腹大笑。走路、[看书](assets/MilkyFrogReading.svg)和[大笑](assets/MilkyFrogLaughing.svg)都使用 SVG，放大后线条依然清晰。聊天里的 10 张表情包保持原样。
+- **指定大小**：打开「设置 → 外观 → 奶蛙桌宠大小」，输入整数像素值，比如 `512`。最小 24px，最多显示到工作台可用区域短边的 90%。上图的工作台可用高度是 882px，奶蛙就能放到 793px。
+- **继续写作**：大小会自动保存，升级时保留旧尺寸。窗口变小时奶蛙会暂时缩小，拉大窗口就能恢复。桌宠浮在工作台上，不会挤压 Markdown 阅读区；如果挡住了文字，按住蛙身拖到一边即可。鼠标在正文上时，滚轮仍由编辑器处理。
 
 ## 奶蛙桌宠
 
@@ -17,8 +27,6 @@ NeuroBook 的新粗野主义奶蛙主题。暖白纸面配奶油黄顶底栏，�
 | 仅奶蛙书房（默认） | 选用奶蛙书房主题时出现，换主题就收起。 |
 | 所有主题 | 保留你喜欢的主题，在作品工作台上加一只奶蛙。 |
 | 关闭 | 收起走动的奶蛙。奶蛙主题恢复原来的停笔探头，聊天助手和表情包不受影响。 |
-
-**调整大小**：在「设置 → 外观 → 奶蛙桌宠大小」选迷你 75%（42px）、标准 100%（默认 56px）、大号 125%（70px）或超大 150%（84px）。也可以把鼠标放到奶蛙身上，按住 **⌘（Mac）或 Ctrl（Windows / Linux）**，滚轮向上放大、向下缩小。两种方式共用同一项设置，改完立即生效并自动保存。鼠标在正文上时，滚轮仍由编辑器处理。
 
 鼠标移到奶蛙身上，它会停下来看你。**点一下**冒爱心，**连点两下**捧腹大笑。**按住拖动**可以在工作台内上下左右挪窝，松手后它从落点继续走，不会弹回底边。切换章节或分栏时仍是同一只奶蛙。
 
@@ -57,7 +65,7 @@ NeuroBook 的新粗野主义奶蛙主题。暖白纸面配奶油黄顶底栏，�
 
 ## 安装与升级
 
-1. [下载 GitHub 主分支 ZIP](https://github.com/Danieldexter/nbook-milky-frog/archive/refs/heads/main.zip) 并解压，或直接使用本地已构建的插件文件夹。桌宠需要插件 1.5.0 或以上版本，工作台全区域漫步和不挤占阅读区的缩放需要 1.5.1 或以上版本。
+1. [下载 GitHub 主分支 ZIP](https://github.com/Danieldexter/nbook-milky-frog/archive/refs/heads/main.zip) 并解压，或直接使用本地已构建的插件文件夹。巨型奶蛙、自由缩放和右键恢复大小需要插件 1.5.2 或以上版本。
 2. 打开 NeuroBook 的「设置 → 插件 → 安装」，选择包含 `package.json` 和 `browser.js` 的插件文件夹。已安装旧版也用同一步升级，无需安装开发依赖。
 3. 重启 NeuroBook。如果是首次使用，在「设置 → 外观 → 主题」中选择「奶蛙书房」。
 
@@ -152,13 +160,14 @@ import {mountDeskPet} from "./source/desk-pet/index.js";
 import "./source/desk-pet/pet.css";
 
 // 在宿主挂载时调用；character 是角色工厂，action 是宿主提供的可选操作节点。
-const pet = mountDeskPet(track, {character, size: 56, action, stepSize, readingArea});
+const pet = mountDeskPet(track, {character, size: 56, minSize: 24, defaultSize: 56, action, onResize, readingArea});
 // 宿主收到正文输入时调用 pet.writing(prose)；可选的 readingArea() 返回打盹时要避开的元素。
-// stepSize 收到 +1 / -1 后由宿主选择档位。
+// onResize(px) 接收滚轮缩放和右键复位后的像素值，由宿主保存。仅窗口变化不会触发它。
+// 若要由宿主自行选择档位，可以不传 onResize，改传 stepSize(+1 / -1)。
 // 设置变化时调用 pet.setSize(70)；卸载或换角色前调用 pet.stop()。
 ```
 
-[NeuroBook 适配层](source/pet.js) 在作品工作台挂载一层桌宠，避开标题栏和状态栏，接收各分栏的正文输入。设置键 `danieldexter.milky-frog/deskPet` 对应 `theme`、`always`、`off`，`danieldexter.milky-frog/deskPetSize` 保存所选档位的像素值。桌宠开启时不再为探头或桌宠预留阅读区高度，里程碑或停笔提醒出现时临时让探头显示气泡。窗口失焦或进入后台时暂停走动。
+[NeuroBook 适配层](source/pet.js) 在作品工作台挂载一层桌宠，避开标题栏和状态栏，接收各分栏的正文输入。设置键 `danieldexter.milky-frog/deskPet` 对应 `theme`、`always`、`off`，`danieldexter.milky-frog/deskPetSize` 保存用户选择的像素值。桌宠开启时不再为探头或桌宠预留阅读区高度，里程碑或停笔提醒出现时临时让探头显示气泡。窗口失焦或进入后台时暂停走动。
 
 ### 构建与验证
 

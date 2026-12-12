@@ -187,7 +187,7 @@ describe("奶蛙桌宠", () => {
         expect(s.doc.querySelector("[data-milky-frog-adopt]")).toBeNull();
     });
 
-    test("只接管蛙身上的组合滚轮，连续缩放沿用设置页档位，不改正文或重置动作", async () => {
+    test("只接管蛙身上的组合滚轮，按比例连续缩放，不改正文或重置动作", async () => {
         const s = await chapterScene();
         const frog = s.pet(), prose = s.doc.querySelector("[data-editor-prose]");
         const key = "danieldexter.milky-frog/deskPetSize";
@@ -206,18 +206,38 @@ describe("奶蛙桌宠", () => {
         frog.click(); frog.click();
         expect(scroll(frog, -100, {ctrlKey: true})).toBe(true);
         expect(scroll(frog, -100, {metaKey: true})).toBe(true);
-        await s.flush();
-        expect(s.writes).toEqual([{key, value: 70, layer: "user"}, {key, value: 84, layer: "user"}]);
+        expect(frog.closest(".desk-pet-track").style.getPropertyValue("--desk-pet-size")).toBe("88px");
+        await s.advance(150);
+        expect(s.writes).toEqual([{key, value: 88, layer: "user"}]);
         expect(s.pet().dataset.action).toBe("laugh");
-        scroll(frog, -100, {ctrlKey: true});
+        scroll(frog, -25, {metaKey: true});
+        await s.advance(150);
+        expect(s.writes.at(-1)).toEqual({key, value: 93, layer: "user"});
         await s.petSize(42);
+        scroll(frog, 2000, {ctrlKey: true});
         scroll(frog, 100, {ctrlKey: true});
-        scroll(frog, -25, {metaKey: true});
-        expect(s.writes).toHaveLength(2);
-        scroll(frog, -25, {metaKey: true});
-        await s.flush();
-        expect(s.writes.at(-1)).toEqual({key, value: 56, layer: "user"});
+        await s.advance(150);
+        expect(s.writes.at(-1)).toEqual({key, value: 24, layer: "user"});
+        expect(s.writes).toHaveLength(3);
         expect(editorZooms).toBe(1);
+    });
+
+    test("巨型奶蛙最多占短边九成，适配窗口不覆盖偏好，缩小从可见尺寸起步", async () => {
+        const s = await chapterScene();
+        const frog = s.pet(), lane = frog.closest(".desk-pet-track");
+        const size = () => lane.style.getPropertyValue("--desk-pet-size");
+        await s.petSize(900);
+        expect(size()).toBe("712px");
+        expect(s.writes).toHaveLength(0);
+        const wheel = deltaY => frog.dispatchEvent(Object.assign(new s.win.WheelEvent("wheel", {bubbles: true, deltaY}), {ctrlKey: true}));
+        wheel(-100); await s.advance(150);
+        expect(s.writes).toHaveLength(0);
+        wheel(100); await s.advance(150);
+        expect(size()).toBe("570px");
+        expect(s.writes.at(-1).value).toBe(570);
+        wheel(-2000); await s.advance(150);
+        expect(size()).toBe("712px");
+        expect(s.writes.at(-1).value).toBe(712);
     });
 
     test("跨分栏拖动后留在松手处，切到欢迎页不重建，放大时仍在工作台内", async () => {

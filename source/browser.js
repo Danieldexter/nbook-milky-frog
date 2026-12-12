@@ -8,8 +8,6 @@ import {milkyFrog} from "./milky-frog.js";
 import {installPet} from "./pet.js";
 import {installPresentation} from "./presentation.js";
 
-const petSizes = petSizeSetting.declaration.choices.map(choice => choice.value);
-
 export function activate(context, assetBase) {
     const doc = document;
     const win = doc.defaultView;
@@ -23,19 +21,24 @@ export function activate(context, assetBase) {
     let pet = null;
     let petTheme = null;
     let adoption = null, adoptionTheme = null;
-    let pendingSize = null;
+    let pendingSize = null, saveTimer = 0;
     let current = null;
     let stopped = false;
 
     const petSize = () => pendingSize ?? settings.get(petSizeSetting);
-    // 先显示目标档位。上一笔还在写时只保留最新目标，避免宿主的旧值通知把连续滚动拉回去。
-    async function stepPetSize(step) {
-        const next = petSizes[petSizes.indexOf(petSize()) + step];
-        if (next === undefined) return;
-        const writing = pendingSize !== null;
+    // 先显示目标尺寸，等滚轮停下再写用户设置，避免触控板每移动一个像素就落盘。
+    function resizePet(next) {
+        if (next === petSize()) return;
+        const writing = pendingSize !== null && !saveTimer;
         pendingSize = next;
         pet.setSize(next);
         if (writing) return;
+        win.clearTimeout(saveTimer);
+        saveTimer = win.setTimeout(savePetSize, 120);
+    }
+    async function savePetSize() {
+        saveTimer = 0;
+        // 上一笔还在写时只保留最新目标，不让宿主的旧值通知把连续滚动拉回去。
         try {
             while (!stopped) {
                 const wanted = pendingSize;
@@ -69,7 +72,10 @@ export function activate(context, assetBase) {
         if (petTheme !== nextPet) {
             pet?.stop();
             petTheme = nextPet;
-            pet = roam ? installPet(doc, {character: milkyFrog, size: petSize(), stepSize: stepPetSize, action: adoption.action}) : null;
+            pet = roam ? installPet(doc, {
+                character: milkyFrog, action: adoption.action, size: petSize(), onResize: resizePet,
+                minSize: petSizeSetting.declaration.schema.minimum, defaultSize: petSizeSetting.declaration.default,
+            }) : null;
         }
         pet?.setSize(petSize());
         const next = enabled && themed ? `${level}/${reduce.matches}` : null;
@@ -86,7 +92,7 @@ export function activate(context, assetBase) {
     contrast.addEventListener("change", sync); forced.addEventListener("change", sync);
     sync();
     context.onStop(() => {
-        stopped = true; releaseSettings(); skin.disconnect(); reduce.removeEventListener("change", sync);
+        stopped = true; win.clearTimeout(saveTimer); releaseSettings(); skin.disconnect(); reduce.removeEventListener("change", sync);
         contrast.removeEventListener("change", sync); forced.removeEventListener("change", sync);
         pet?.stop(); adoption?.stop(); stopInteractions?.(); stopInteractions = null; stopPresentation();
     });
