@@ -1,7 +1,7 @@
 {
     "name": "milky-frog",
     "publisher": "danieldexter",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "description": "奶蛙书房 · 奶油黄、橄榄绿与硬描边的新粗野主义写作主题。",
     "private": true,
     "devDependencies": {"happy-dom": "21.0.4"},
@@ -93,6 +93,23 @@
                     },
                     "activityBar": {"surface": "var(--bg-panel)", "foreground": "var(--text-secondary)", "active": "var(--text-main)"}
                 }
+            }
+        },
+        {
+            "capability": "bots.presets",
+            "id": "danieldexter.milky-frog.milky-frog",
+            "declaration": {
+                "name": "奶蛙",
+                "avatar": "presets/milky-frog/avatar.webp",
+                "profile": "nbook.bots.companion",
+                "persona": "presets/milky-frog/persona.md"
+            }
+        },
+        {
+            "capability": "stickers.packs",
+            "id": "danieldexter.milky-frog.stickers",
+            "declaration": {
+                "directory": "stickers"
             }
         }
     ]

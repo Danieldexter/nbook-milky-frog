@@ -1,8 +1,10 @@
-# 奶蛙书房 1.3.0 · Milky Frog Study
+# 奶蛙书房 1.4.0 · Milky Frog Study
 
 NeuroBook 的新粗野主义奶蛙主题。暖白纸面配奶油黄顶底栏，深橄榄绿按钮和薄荷绿选中态辅以 2px 描边与硬阴影。支持浅色和深色外观。
 
-书房展示会眨眼和看鼠标的捧书奶蛙，欢迎页展示奶蛙、绿台灯和书桌。1.3.0 的桌前奶蛙在鼠标移上时绷不住大笑，移开立即端坐；点台灯可拉绳开关灯。打开 Markdown 文档后，欢迎插画随欢迎页一起隐藏，编辑器底边换成小探头；角色和左侧气泡共用 36px 高的紧凑单行，不覆盖正文。宿主正文可滚动的底部留白保持原样。浅色、深色和窄编辑区均可使用。
+在书房摸摸捧书奶蛙，在欢迎页逗它大笑，写到一半停笔时，它还会从编辑器底边探头。1.4.0 新增了带独立头像和人设的奶蛙 Bot 预设，以及 10 张聊天表情。
+
+[安装与升级](#安装与升级) · [奶蛙看板娘操作说明](#奶蛙看板娘操作说明) · [奶蛙 Bot 与表情包](#奶蛙-bot-与表情包)
 
 ## 界面预览
 
@@ -31,17 +33,51 @@ NeuroBook 的新粗野主义奶蛙主题。暖白纸面配奶油黄顶底栏，�
 
 </details>
 
-## 安装
+## 安装与升级
 
-1. 下载并解压 [奶蛙书房 1.3.0 安装包](https://github.com/Danieldexter/nbook-milky-frog/releases/download/v1.3.0/milky-frog-1.3.0.zip)。
-2. 打开 NeuroBook 的「设置 → 插件 → 安装」，选择解压得到的 `milky-frog` 文件夹。已安装旧版也用同一步升级。
+1. [下载当前版本 ZIP](https://github.com/Danieldexter/nbook-milky-frog/archive/refs/heads/main.zip) 并解压。仓库已包含构建好的 `browser.js`，无需安装开发依赖。
+2. 打开 NeuroBook 的「设置 → 插件 → 安装」，选择解压后包含 `package.json` 和 `browser.js` 的 `nbook-milky-frog-main` 文件夹。已安装旧版也用同一步升级。
 3. 重启 NeuroBook。如果是首次使用，在「设置 → 外观 → 主题」中选择「奶蛙书房」。
 
-1.3.0 继续支持 NeuroBook 0.19.2，沿用主题 ID `danieldexter.milky-frog.study`，兼容 1.2.0 的总开关配置。明暗外观随 NeuroBook 的设置切换。
+主题支持 NeuroBook 0.19.2，沿用主题 ID `danieldexter.milky-frog.study` 和旧版交互设置。明暗外观随 NeuroBook 切换。创建独立的奶蛙 Bot 还需要宿主提供「新建 bot」入口。
+
+## 奶蛙看板娘操作说明
+
+选好主题就能逗奶蛙，**不用先创建 Bot**。在「设置 → 外观」确认「开启奶蛙动态交互」已打开，「奶蛙抽象程度」选默认的「轻度摸鱼」。
+
+| 在哪里 | 怎么操作 | 会发生什么 |
+| --- | --- | --- |
+| 书房右上角 | 移动鼠标，再点捧书奶蛙的身体 | 它会跟着指针看，按一下会弹回来，顺便冒一句吐槽。 |
+| 书房聊天入口 | 点奶蛙徽章边缘的空白处，或用 Tab 选中联系人按钮后按 Enter | 右侧打开原有联系人的对话，按 Esc 收起。点蛙身只会逗它，不会发消息。 |
+| 作品欢迎页 | 将鼠标移到右侧奶蛙身上，或在触屏上轻点它 | 它会捧腹大笑，移开鼠标就坐好；轻点后约 2 秒恢复。点左侧台灯可以开关灯。 |
+| Markdown 章节 | 在当前章节停笔 1 分钟，再继续打字 | 奶蛙从编辑器底边探头，恢复输入就缩回去。点它的头或爪子不会移走正文光标。 |
+| 工作台左侧 | 在至少 1100px 宽的窗口里收起左侧栏，点露出来的半张蛙脸 | 重新展开资源管理器。 |
+
+**试试彩蛋**：切到「彻底抽象」，在 3 秒内连戳同一只捧书奶蛙或编辑器探头 5 下，它会摊平再弹起来。在欢迎页悬停 2.5 秒，奶蛙会笑得更快，还会冒出「哈哈哈」贴纸。
+
+**想安静写作**：切到「安静书房」保留眨眼和探头，关掉吐槽和欢迎页互动；关闭「开启奶蛙动态交互」则只保留静态主题。改动立即生效。看不到动画时，也检查一下系统的「减少动态效果」和高对比度设置。
+
+## 奶蛙 Bot 与表情包
+
+<img src="presets/milky-frog/avatar.webp" width="96" alt="奶蛙 Bot 头像">
+
+**和奶蛙聊天**：在支持新建 Bot 的 NeuroBook 中，打开「设置 → Bot → 新建 bot」，选择「奶蛙」预设，确认名字后点「新建」。打开作品，在右侧「消息」中选择奶蛙。它使用「常驻助手」岗位和[奶蛙人设](presets/milky-frog/persona.md)，可以和星璃并存。
+
+**没看到「新建 bot」？** 部分 0.19.2 构建能加载预设，但还不能从设置页创建 Bot。看板娘和表情包仍可使用。安装主题不会替换星璃；在支持置顶的版本中，置顶也只改变消息列表的顺序，不会切换书房的聊天对象。
+
+**自己发表情**：点聊天输入框的「表情」，选「奶蛙」，或直接输入 `:milky-frog/点赞:`、`:milky-frog/思考:`。无需先创建奶蛙 Bot。在「设置 → 表情包 → 奶蛙」可以预览全部 10 张表情。
+
+<img src="stickers/milky-frog/dianzan.webp" width="72" alt="点赞"> <img src="stickers/milky-frog/sikao.webp" width="72" alt="思考"> <img src="stickers/milky-frog/xu.webp" width="72" alt="嘘"> <img src="stickers/milky-frog/baobi.webp" width="72" alt="抱臂"> <img src="stickers/milky-frog/wuyu.webp" width="72" alt="无语">
+<br>
+<img src="stickers/milky-frog/modu.webp" width="72" alt="摸肚"> <img src="stickers/milky-frog/dazhaohu.webp" width="72" alt="打招呼"> <img src="stickers/milky-frog/daxiao.webp" width="72" alt="大笑"> <img src="stickers/milky-frog/tanping.webp" width="72" alt="摊平"> <img src="stickers/milky-frog/kanshu.webp" width="72" alt="看书">
+
+**让写作助手也能用**：打开「设置 → Profile → 写作助手」，在「表情包」一栏点「添加表情包」，选中「奶蛙」再点「添加」。下一轮对话起，写作助手就能在回复中使用这些表情。此设置只对所选 Profile 生效；部分版本的「常驻助手」没有这一栏，不影响你手动发表情。
+
+## 交互档位与显示细节
 
 「设置 → 外观 → 开启奶蛙动态交互」默认开启，使用 NeuroBook 的原生用户层设置，改后立即生效并由宿主持久化。关闭后保留静态主题，移除动态角色、欢迎页舞台、彩蛋及其计时器和监听器；切走主题或停用插件同样收回动态效果。系统的“减少动态效果”停用眨眼跟随等动态角色，欢迎页交互只显示静态峰值第 2 帧，不播放连续节拍、飘字或拉绳动画；高对比度与强制颜色模式禁用这些装饰，书房显示官方看板娘。
 
-新增「设置 → 外观 → 奶蛙抽象程度」，默认 `playful`，三档即时切换。保留布尔总开关 `danieldexter.milky-frog/dynamicInteractions`，新键为 `danieldexter.milky-frog/interactionLevel`，两项都只消费宿主设置服务。为兼容 0.19.2 的选项标签合同，三个枚举值使用等价的 `anyOf` 字符串字面量联合与原生 `choices` 中英标题。
+「设置 → 外观 → 奶蛙抽象程度」默认 `playful`，三档即时切换。总开关和档位的设置键分别为 `danieldexter.milky-frog/dynamicInteractions` 和 `danieldexter.milky-frog/interactionLevel`。为兼容 0.19.2 的选项标签合同，三个枚举值使用等价的 `anyOf` 字符串字面量联合与原生 `choices` 中英标题。
 
 | 档位 | 行为 |
 | --- | --- |
@@ -62,6 +98,8 @@ chaotic 在同一只捧书奶蛙或探头鼻梁附近让两颗瞳孔向内收敛
 模型提示卡可见时，与它或输入区相撞的统计通知会单独避让：宽窗口优先放在右栏外的编辑区底部，窄窗口放在标题下方、模型卡与输入框上方的空位，避开侧轨与工具条并保留 12px 间距。多条统计提示各占一块区域，空间不足时在卡片内滚动。普通通知沿用宿主队列；关闭、打开设置、详情和键盘操作仍使用宿主原节点。模型提示卡消失、切换主题或停用插件后撤回定位。
 
 ## 开发
+
+`package.json` 通过 `bots.presets` 声明预设 `danieldexter.milky-frog.milky-frog`，复用岗位 `nbook.bots.companion`；通过 `stickers.packs` 声明 `stickers` 根目录，10 张表情的名称和说明见[表情清单](stickers/milky-frog/stickers.json)。
 
 公共配色由 `package.json` 的浅色、深色声明交给宿主，专属色彩、边框、阴影和动效 Token 集中在 `theme.css`。小字使用同色相加深的 `#68705B`，在暖白纸面上保持至少 4.5:1 对比度。角色资源是用户提供的三组 SVG；桌前 PNG 从用户补充的欢迎页参考图提取。
 

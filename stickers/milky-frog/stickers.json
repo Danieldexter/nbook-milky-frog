@@ -1,0 +1,66 @@
+{
+    "title": "奶蛙",
+    "description": "奶蛙书房的驻场奶蛙，粗墨描边扁平风，带暖白贴纸边。",
+    "stickers": [
+        {
+            "file": "dianzan.webp",
+            "name": "点赞",
+            "description": "竖起大拇指夸赞、认可、过稿或写得漂亮时用",
+            "common": true
+        },
+        {
+            "file": "sikao.webp",
+            "name": "思考",
+            "description": "托腮沉思，推演剧情、排查伏笔或构思大纲时用",
+            "common": true
+        },
+        {
+            "file": "xu.webp",
+            "name": "嘘",
+            "description": "竖指比嘘，保密、埋伏笔或示意小声时用",
+            "common": true
+        },
+        {
+            "file": "baobi.webp",
+            "name": "抱臂",
+            "description": "双手抱胸淡定凝视，催更、监工或稳操胜券时用",
+            "common": true
+        },
+        {
+            "file": "wuyu.webp",
+            "name": "无语",
+            "description": "死鱼眼斜视沉默，轻度吐槽或抓包摸鱼时用",
+            "common": true
+        },
+        {
+            "file": "modu.webp",
+            "name": "摸肚",
+            "description": "双手搭在圆肚皮上淡定放空、发呆或闲聊时用",
+            "common": true
+        },
+        {
+            "file": "dazhaohu.webp",
+            "name": "打招呼",
+            "description": "搞笑起手式挥手，打招呼、开干或爽快收到时用",
+            "common": true
+        },
+        {
+            "file": "daxiao.webp",
+            "name": "大笑",
+            "description": "仰头捧腹大笑，绷不住或遇到好笑桥段时用",
+            "common": true
+        },
+        {
+            "file": "tanping.webp",
+            "name": "摊平",
+            "description": "融化压扁成蛋黄派加晕眼，卡文、燃尽或躺平时用",
+            "common": true
+        },
+        {
+            "file": "kanshu.webp",
+            "name": "看书",
+            "description": "捧着绿皮书认真阅读，读稿、查设定或记笔记时用",
+            "common": true
+        }
+    ]
+}
