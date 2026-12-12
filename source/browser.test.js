@@ -4,20 +4,26 @@ import {inlineLinkParts, inlineLinksToText} from "./inline-links.js";
 import {SKIN} from "./host.js";
 
 const settingsKey = Symbol("settings");
+const commandServiceKey = Symbol("commands");
 mock.module("@notnotype/nb-plugin-sdk/settings", () => ({settingsKey}));
+mock.module("@notnotype/nb-plugin-sdk/commands", () => ({commandServiceKey}));
 const {activate} = await import("./browser.js");
 const cleanup = [];
 afterEach(() => { for (const stop of cleanup.splice(0).reverse()) stop(); });
 
 /** 可推进到具体节拍；观察器与事件用真实DOM，布局和本地图片解码是显式输入。 */
-function browserScene({level = "playful", reduced = false, decode = true, welcome = true, shelf = false} = {}) {
+function browserScene({level = "playful", reduced = false, decode = true, welcome = true, shelf = false, bots, execute} = {}) {
     const win = new Window({width: 1360, height: 850});
     const doc = win.document;
     const oldDocument = globalThis.document;
     globalThis.document = doc;
     doc.documentElement.setAttribute("data-nb-skin", SKIN);
     doc.documentElement.lang = "zh-CN";
-    doc.body.innerHTML = `<div id="app"><div class="nb-workbench-page"><div data-editor-content><div data-editor-page="nbook.welcome">${welcome ? '<div data-welcome-page><button data-welcome-new-chapter>新建章节</button><a href="#chapter">章节</a></div>' : '<span data-editor-page-pending>正在加载</span>'}</div></div>${shelf ? '<div data-shelf-mascot><neurobook-mood state="idle"></neurobook-mood></div>' : ''}<footer data-workbench-status-bar><span data-workbench-item="nbook.stats.today">今日0字</span></footer></div></div>`;
+    doc.body.innerHTML = `<div id="app"><div class="nb-workbench-page"><div ${shelf ? '' : 'data-workbench-surface'}>
+        <div data-editor-content><div data-editor-page="nbook.welcome">${welcome ? '<div data-welcome-page><button data-welcome-new-chapter>新建章节</button><a href="#chapter">章节</a></div>' : '<span data-editor-page-pending>正在加载</span>'}</div></div>
+        ${shelf ? '<div data-shelf-mascot><neurobook-mood state="idle"></neurobook-mood></div>' : ''}
+        <footer data-workbench-status-bar><span data-workbench-item="nbook.stats.today">今日0字</span></footer>
+    </div></div></div>`;
     let time = 0, id = 0, focused = true, ready = decode, today = 0, reads = 0;
     const frames = new Map(), timers = new Map(), media = new Map(), decoders = [];
     doc.hasFocus = () => focused;
@@ -47,13 +53,38 @@ function browserScene({level = "playful", reduced = false, decode = true, welcom
         if (this.matches("[data-welcome-page]")) return new win.DOMRect(100, 50, 600, 750);
         if (this.matches("[data-milky-frog-desk-stage]")) return new win.DOMRect(100, 400, 372.5, 260.5);
         if (this.matches("[data-shelf-mascot]")) return new win.DOMRect(900, 80, 168, 168);
+        if (this.matches(".markdown-control-root")) return new win.DOMRect(100, 50, 600, 750);
+        if (this.matches("[data-editor-prose]")) return new win.DOMRect(148, 100, 504, 640);
+        if (this.matches(".milky-frog-peeker-zone")) return new win.DOMRect(100, 764, 600, 36);
+        if (this.matches("[data-workbench-surface], .milky-frog-pet-lane")) return new win.DOMRect(0, 36, 1360, 792);
         return new win.DOMRect();
     };
+    Object.defineProperty(win.HTMLElement.prototype, "clientWidth", {configurable: true, get() { return this.getBoundingClientRect().width; }});
+    Object.defineProperty(win.HTMLElement.prototype, "clientHeight", {configurable: true, get() { return this.getBoundingClientRect().height; }});
     let settingListener = null;
-    const values = new Map([["danieldexter.milky-frog/dynamicInteractions", true], ["danieldexter.milky-frog/interactionLevel", level]]);
-    const stops = [];
-    const settings = {get: (setting) => values.get(setting.key), onDidChange(fn) { settingListener = fn; return () => { settingListener = null; }; }};
-    activate({services: {require: () => settings}, remote: {use: () => ({shelf: async () => { reads++; return {ok: true, value: [{stats: {today}}]}; }})}, onStop: (stop) => stops.push(stop)}, "http://localhost/plugins/milky-frog/assets/");
+    const values = new Map([["danieldexter.milky-frog/dynamicInteractions", true], ["danieldexter.milky-frog/interactionLevel", level], ["danieldexter.milky-frog/deskPet", "theme"]]);
+    const stops = [], writes = [];
+    const settings = {
+        get: (setting) => values.get(setting.key) ?? setting.declaration.default,
+        onDidChange(fn) { settingListener = fn; return () => { settingListener = null; }; },
+        async update({key}, value, {layer}) {
+            writes.push({key, value, layer});
+            await Promise.resolve();
+            values.set(key, value); settingListener?.(new Set([key]));
+            return {ok: true};
+        },
+    };
+    activate({
+        services: {
+            require: () => settings,
+            resolve: async key => key === commandServiceKey && execute ? {status: "resolved", instance: {execute}} : {status: "missing"},
+        },
+        remote: {
+            lookup: async contract => ({ok: true, value: bots && contract.version === 6 ? {status: "provided", state: "available"} : {status: "version-changed", version: 5}}),
+            use: contract => contract.id === "nbook.bots/bots" ? bots : {shelf: async () => { reads++; return {ok: true, value: [{stats: {today}}]}; }},
+        },
+        onStop: (stop) => stops.push(stop),
+    }, "http://localhost/plugins/milky-frog/assets/");
     const stop = () => { for (const dispose of stops.splice(0)) dispose(); };
     cleanup.push(() => { stop(); win.close(); globalThis.document = oldDocument; });
     async function mutations() { for (let turn = 0; turn < 10; turn++) await Promise.resolve(); }
@@ -77,16 +108,193 @@ function browserScene({level = "playful", reduced = false, decode = true, welcom
         const e = new win.MouseEvent(type, {bubbles: true, clientX: 100 + x / 2, clientY: 400 + y / 2});
         Object.defineProperty(e, "pointerType", {value: pointerType}); target.dispatchEvent(e); return e;
     }
-    return {win, doc, frames, timers, stop, flush, advance, event, reads: () => reads,
+    return {win, doc, frames, timers, stop, flush, advance, event, writes, reads: () => reads,
         host: () => doc.querySelector("[data-welcome-page]"), stage: () => doc.querySelector("[data-milky-frog-desk-stage]"),
         async decode() { ready = true; for (const resolve of decoders.splice(0)) resolve(); await flush(); },
         async level(value) { values.set("danieldexter.milky-frog/interactionLevel", value); settingListener(new Set(["danieldexter.milky-frog/interactionLevel"])); await flush(); },
         async enabled(value) { values.set("danieldexter.milky-frog/dynamicInteractions", value); settingListener(new Set(["danieldexter.milky-frog/dynamicInteractions"])); await flush(); },
+        async petMode(value) { values.set("danieldexter.milky-frog/deskPet", value); settingListener(new Set(["danieldexter.milky-frog/deskPet"])); await flush(); },
+        async petSize(value) { values.set("danieldexter.milky-frog/deskPetSize", value); settingListener(new Set(["danieldexter.milky-frog/deskPetSize"])); await flush(); },
         async preference(query, value) { const item = win.matchMedia(query); item.matches = value; for (const listener of item.listeners) listener(item); await flush(); },
         async today(value) { today = value; doc.querySelector('[data-workbench-item="nbook.stats.today"]').textContent = `今日${value}字`; await flush(); },
         blur() { focused = false; win.dispatchEvent(new win.Event("blur")); },
     };
 }
+
+async function chapterScene(options) {
+    const scene = browserScene({welcome: false, ...options});
+    const {doc} = scene;
+    doc.querySelector("[data-editor-content]").innerHTML = '<div data-editor-kind="nbook.markdown"><div class="markdown-control-root"><div data-editor-prose contenteditable="true"></div></div></div>';
+    await scene.flush();
+    const pet = () => doc.querySelector(".milky-frog-pet");
+    const position = () => new scene.win.DOMMatrix(pet().parentElement.style.transform);
+    function dragTo(x, y) {
+        const frog = pet(), bounds = frog.closest(".desk-pet-track").getBoundingClientRect();
+        const start = position();
+        function pointer(type, clientX, clientY) {
+            frog.dispatchEvent(new scene.win.PointerEvent(type, {pointerId: 1, isPrimary: true, button: 0, clientX, clientY}));
+        }
+        pointer("pointerdown", bounds.left + start.m41 + 28, bounds.bottom + start.m42 - 28);
+        pointer("pointermove", x, y);
+        pointer("pointerup", x, y);
+    }
+    return {...scene, pet, position, dragTo};
+}
+
+describe("奶蛙桌宠", () => {
+    test("领养一次，改名后仍从桌宠进入同一条主对话，同名的其他岗位不被绑定", async () => {
+        const items = [{id: "lyra", name: "奶蛙", profile: "nbook.bots.companion"}];
+        const opened = [];
+        let changed;
+        const bots = {
+            events: {botsChanged: {async subscribe(_, listener) {
+                changed = listener;
+                return {ok: true, value: {release() { changed = null; }}};
+            }}},
+            list: async () => ({ok: true, value: items}),
+            async create({preset, name}) {
+                if (preset !== "danieldexter.milky-frog.milky-frog") return {ok: false, code: "unknown-preset"};
+                const id = `milky-frog-${items.length + 1}`;
+                items.push({id, name, profile: "danieldexter.milky-frog.assistant"});
+                changed(items);
+                return {ok: true, value: {botId: id}};
+            },
+            ensureMain: async ({botId}) => ({ok: true, value: {sessionId: `bot-${botId}`}}),
+        };
+        const s = await chapterScene({bots, execute: async (id, args) => { opened.push([id, args]); return {ok: true}; }});
+        const control = () => s.doc.querySelector("[data-milky-frog-adopt]");
+        expect(items).toHaveLength(1);
+        expect(control().textContent).toBe("领养奶蛙");
+        control().click(); control().click(); await s.flush();
+        expect(items).toHaveLength(2);
+        expect(items[0]).toEqual({id: "lyra", name: "奶蛙", profile: "nbook.bots.companion"});
+        expect(items[1].name).toBe("奶蛙");
+        expect(opened).toHaveLength(0);
+        items[1].name = "小黄"; changed(items);
+        expect(control().title).toContain("小黄");
+        control().click(); await s.flush();
+        expect(opened).toEqual([["nbook.agent.focus-session", {sessionId: "bot-milky-frog-2"}]]);
+        items.pop(); changed(items);
+        expect(control().textContent).toBe("领养奶蛙");
+        s.stop(); expect(changed).toBeNull(); expect(control()).toBeNull();
+    });
+
+    test("旧版只给升级指引，关闭动画不移除欢迎页入口，切走主题收回入口", async () => {
+        const s = browserScene(); await s.flush(); await s.enabled(false);
+        s.host().querySelector("[data-milky-frog-adopt]").click(); await s.flush();
+        expect(s.host().querySelector('[role="status"]').textContent).toContain("奶蛙助手（书房）");
+        s.doc.documentElement.setAttribute("data-nb-skin", "nbook"); await s.flush();
+        expect(s.doc.querySelector("[data-milky-frog-adopt]")).toBeNull();
+    });
+
+    test("只接管蛙身上的组合滚轮，连续缩放沿用设置页档位，不改正文或重置动作", async () => {
+        const s = await chapterScene();
+        const frog = s.pet(), prose = s.doc.querySelector("[data-editor-prose]");
+        const key = "danieldexter.milky-frog/deskPetSize";
+        let editorZooms = 0;
+        s.doc.querySelector("[data-editor-content]").addEventListener("wheel", event => { if (event.ctrlKey) editorZooms++; }, true);
+        function scroll(target, deltaY, modifiers) {
+            const event = new s.win.WheelEvent("wheel", {bubbles: true, cancelable: true, deltaY});
+            // Happy DOM 的 WheelEvent 只读取位移，修饰键需要另外提供。
+            Object.assign(event, modifiers);
+            target.dispatchEvent(event);
+            return event.defaultPrevented;
+        }
+        expect(scroll(frog, -100, {})).toBe(false);
+        expect(scroll(prose, -100, {ctrlKey: true})).toBe(false);
+        expect(s.writes).toHaveLength(0);
+        frog.click(); frog.click();
+        expect(scroll(frog, -100, {ctrlKey: true})).toBe(true);
+        expect(scroll(frog, -100, {metaKey: true})).toBe(true);
+        await s.flush();
+        expect(s.writes).toEqual([{key, value: 70, layer: "user"}, {key, value: 84, layer: "user"}]);
+        expect(s.pet().dataset.action).toBe("laugh");
+        scroll(frog, -100, {ctrlKey: true});
+        await s.petSize(42);
+        scroll(frog, 100, {ctrlKey: true});
+        scroll(frog, -25, {metaKey: true});
+        expect(s.writes).toHaveLength(2);
+        scroll(frog, -25, {metaKey: true});
+        await s.flush();
+        expect(s.writes.at(-1)).toEqual({key, value: 56, layer: "user"});
+        expect(editorZooms).toBe(1);
+    });
+
+    test("跨分栏拖动后留在松手处，切到欢迎页不重建，放大时仍在工作台内", async () => {
+        const s = await chapterScene();
+        const frog = s.pet(), content = s.doc.querySelector("[data-editor-content]");
+        expect(content.contains(frog)).toBe(false);
+        s.dragTo(1200, 200);
+        expect(s.position().m41).toBeCloseTo(1172);
+        expect(s.position().m42).toBeCloseTo(-600);
+        content.innerHTML = '<div data-editor-page><div data-welcome-page></div></div>';
+        await s.flush();
+        expect(s.doc.querySelectorAll(".milky-frog-pet")).toHaveLength(1);
+        expect(s.pet() === frog).toBe(true);
+        s.dragTo(1360, 0);
+        await s.petSize(84);
+        expect(s.position().m41).toBe(1360 - 84);
+        expect(s.position().m42).toBe(84 - 792);
+    });
+
+    test("在工作台内横向和纵向漫步、输入时停步看书、连点大笑、久置睡觉，失焦停止调度", async () => {
+        const s = await chapterScene();
+        const frog = s.pet();
+        expect(frog.dataset.action).toBe("walk");
+        const moving = frog.parentElement;
+        const start = s.position();
+        await s.advance(60);
+        const next = s.position();
+        expect(next.m41).not.toBe(start.m41);
+        expect(next.m42).not.toBe(start.m42);
+        s.doc.querySelector("[data-editor-prose]").dispatchEvent(new s.win.InputEvent("input", {bubbles: true}));
+        expect(frog.dataset.action).toBe("read");
+        const resting = moving.style.transform;
+        await s.advance(3000);
+        expect(moving.style.transform).toBe(resting);
+        frog.click(); await s.advance(200); frog.click();
+        expect(frog.dataset.action).toBe("laugh");
+        await s.advance(2000);
+        expect(frog.dataset.action).toBe("walk");
+        await s.advance(46000);
+        expect(frog.dataset.action).toBe("sleep");
+        frog.click(); expect(frog.dataset.action).toBe("pat");
+        s.blur(); await s.flush();
+        expect(s.frames.size + s.timers.size).toBe(0);
+    });
+
+    test("经过正文时，开始输入和长时间打盹都会让出阅读位置", async () => {
+        const s = await chapterScene();
+        const frog = s.pet(), prose = s.doc.querySelector("[data-editor-prose]");
+        s.dragTo(300, 360);
+        prose.dispatchEvent(new s.win.InputEvent("input", {bubbles: true}));
+        expect(s.position().m41 + 56).toBeLessThanOrEqual(prose.getBoundingClientRect().left);
+        s.dragTo(300, 360);
+        expect(s.position().m41).toBeCloseTo(272);
+        await s.advance(46000);
+        expect(frog.dataset.action).toBe("sleep");
+        expect(s.position().m41 + 56).toBeLessThanOrEqual(prose.getBoundingClientRect().left);
+    });
+    test("单独关闭不重置探头，跨主题只按需启用，静音、减弱动效和卸载都撤回", async () => {
+        const s = await chapterScene();
+        const peeker = s.doc.querySelector('[data-milky-frog-figure="peeker"]');
+        expect(peeker).not.toBeNull();
+        await s.petMode("off");
+        expect(s.pet()).toBeNull(); expect(peeker.isConnected).toBe(true);
+        await s.petMode("theme");
+        expect(s.doc.querySelectorAll(".milky-frog-pet")).toHaveLength(1);
+        s.doc.documentElement.setAttribute("data-nb-skin", "another.theme"); await s.flush();
+        expect(s.pet()).toBeNull();
+        await s.petMode("always"); expect(s.pet()).not.toBeNull();
+        expect(s.doc.querySelector(".milky-frog-peeker-zone")).toBeNull();
+        await s.level("quiet"); expect(s.pet()).toBeNull();
+        await s.level("playful"); expect(s.pet()).not.toBeNull();
+        await s.preference("(prefers-reduced-motion: reduce)", true); expect(s.pet()).toBeNull();
+        await s.preference("(prefers-reduced-motion: reduce)", false); expect(s.pet()).not.toBeNull();
+        s.stop(); expect(s.doc.querySelector(".milky-frog-pet-lane")).toBeNull();
+        expect(s.frames.size + s.timers.size).toBe(0);
+    });
+});
 
 describe("书房摘录的链接显示", () => {
     test("链接文字成为标签，路径不进入显示文字", () => {
@@ -129,7 +337,7 @@ describe("书房摘录的链接显示", () => {
 
 describe("v1.3.0 欢迎页与设置生命周期", () => {
     test("两帧解码前保持原图，悬停原位演出，按钮与灯互斥，移出立即严肃", async () => {
-        const s = browserScene({decode: false}); await s.flush();
+        const s = browserScene({decode: false}); await s.petMode("off");
         const stage = s.stage();
         expect(stage.getAttribute("aria-hidden")).toBe("true");
         s.event("pointermove", s.host(), 520, 170); await s.flush();
@@ -168,7 +376,7 @@ describe("v1.3.0 欢迎页与设置生命周期", () => {
     });
 
     test("仅chaotic连续2.5秒后生成贴纸，最多6张并回收，静止舞台不循环测量", async () => {
-        const s = browserScene({level: "chaotic"}); await s.flush();
+        const s = browserScene({level: "chaotic"}); await s.petMode("off");
         expect(s.frames.size).toBe(0);
         s.event("pointermove", s.host(), 520, 170); await s.flush(); await s.advance(2499);
         expect(s.stage().querySelectorAll(".milky-frog-desk-sticker")).toHaveLength(0);

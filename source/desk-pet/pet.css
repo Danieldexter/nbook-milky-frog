@@ -1,0 +1,37 @@
+/* 由宿主提供定位容器，尺寸只作用于角色，透明区域不拦截操作。 */
+.desk-pet-track {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: clip;
+}
+.desk-pet-track > .desk-pet {
+    position: absolute;
+    left: 0; bottom: 0;
+    width: var(--desk-pet-size); height: var(--desk-pet-size);
+    & > .desk-pet__body {
+        all: unset;
+        display: block;
+        position: relative;
+        pointer-events: auto;
+        width: 100%; height: 100%;
+        touch-action: none;
+        user-select: none;
+        cursor: grab;
+        border-radius: 45%;
+        &:focus-visible { outline: 2px solid var(--accent-main, #568147); outline-offset: -2px; }
+        &[data-action="carry"] { cursor: grabbing; }
+        &[data-paused] *, &[data-paused]::before, &[data-paused]::after { animation-play-state: paused !important; }
+    }
+    /* 同一组内移动鼠标或切换键盘焦点时，角色停在原位。动作入口不能嵌进角色按钮里。 */
+    & > .desk-pet__body + * {
+        display: none;
+        position: absolute;
+        pointer-events: auto;
+        left: 100%; top: 50%; transform: translateY(-50%);
+        width: max-content;
+    }
+    & > [data-caption-left] + * { left: auto; right: 100%; }
+    &:is(:hover, :focus-within) > .desk-pet__body:not([data-action="carry"], [data-action="land"]) + * { display: flex; }
+}

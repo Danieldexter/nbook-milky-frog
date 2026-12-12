@@ -1,3 +1,6 @@
+@import "./source/desk-pet/pet.css";
+@import "./assets/MilkyFrogWalker.css";
+
 /* 0.19.2 只写场景 URL；新宿主另写皮肤 id。所有覆盖随主题选择一同撤回。 */
 html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[data-nb-skin-scene][style*="/danieldexter.milky-frog/files/"]) {
     /* 公共颜色由 package.json 交给宿主；主题专属角色集中维护在这里。 */
@@ -419,7 +422,10 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
     & :is([data-welcome-new-chapter], .acv-notice-card__actions > [data-availability-action]:first-child):enabled:hover { background: var(--bg-chrome-yellow); color: var(--ink); }
 
     /* 探头与左侧气泡共用紧凑单行；气泡出现不改变正文视口的高度。 */
-    & .milky-frog-peeker-zone { position: relative; flex: 0 0 36px; height: 36px; overflow: clip; background: var(--bg-canvas); pointer-events: none; }
+    & .milky-frog-peeker-zone {
+        position: relative; flex: 0 0 36px; height: 36px;
+        background: var(--bg-canvas); overflow: clip; pointer-events: none;
+    }
     & .milky-frog-peeker-zone[hidden] { display: none; }
     & .milky-frog-peeker-zone > :is(svg, .milky-frog-figure) {
         position: absolute;
@@ -449,6 +455,14 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
         display: block;
         margin: 0; padding: 0; border: 0; background: none; box-shadow: none;
         line-height: 0; outline: none; pointer-events: none;
+    }
+    /* 走动时不为探头留白，仍保留它的测量和计时。字数或停笔提醒短暂接手。 */
+    & [data-workbench-surface]:has(> .milky-frog-pet-lane) .milky-frog-peeker-zone {
+        position: absolute; inset: auto 0 0; background: transparent;
+        &:not(:has(.milky-frog-bubble)) > :is(svg, .milky-frog-figure) { display: none; }
+    }
+    & [data-workbench-surface]:has(.milky-frog-bubble--peeker) > .milky-frog-pet-lane:not(:hover, :focus-within) {
+        visibility: hidden;
     }
     & .milky-frog-figure--book { position: absolute; z-index: 2; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); }
     & [data-shelf-mascot][data-milky-frog-live]::before { display: none; }
@@ -604,3 +618,58 @@ html:is([data-nb-skin="danieldexter.milky-frog.study"], :not([data-nb-skin])[dat
         & :is(.milky-frog-figure--book, .milky-frog-bubble--book) { display: none; }
     }
 }
+
+/* 领养与聊天是独立操作。即使关闭桌宠，书房和欢迎页也能使用。 */
+.milky-frog-adoption {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    min-width: 0;
+    color: var(--text-secondary, #4b5e2e);
+    font: 13px/1.5 var(--font-ui, system-ui);
+    & > [role="status"] { overflow-wrap: anywhere; }
+    & > [role="status"]:empty { display: none; }
+    & > button {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #e5f1db;
+        color: #232b18;
+        border: 2px solid #232b18;
+        border-radius: 9px;
+        padding: 4px 11px 4px 7px;
+        box-shadow: 2px 2px 0 #232b18;
+        min-height: 32px;
+        font: 700 14px/20px var(--font-ui, system-ui);
+        cursor: pointer;
+        transition: background-color var(--frog-press-time, 80ms) ease;
+        &::before { content: ""; width: 22px; height: 22px; background: url("./assets/MilkyFrogMiniIcon.svg") center / contain no-repeat; }
+        &:hover:not([aria-disabled="true"]) { background: #cbe1b8; }
+        &:active:not([aria-disabled="true"]) { box-shadow: none; }
+        &:focus-visible { outline: 2px solid var(--accent-main, #568147); outline-offset: 2px; }
+        &[aria-disabled="true"] { cursor: default; box-shadow: none; }
+    }
+}
+[data-shelf-desk] > .milky-frog-adoption { margin-top: 14px; }
+[data-welcome-page] div:has(> [data-welcome-new-chapter] + .milky-frog-adoption) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    & > .welcome-page__problem { width: 100%; }
+}
+.desk-pet > .milky-frog-adoption {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 1px;
+    max-width: 132px;
+    padding-inline: 6px;
+    font-size: 11px; line-height: 13px;
+    & > button {
+        min-height: 24px;
+        padding: 2px 8px;
+        font-size: 12px; line-height: 16px;
+        white-space: nowrap;
+        border-radius: 16px;
+        &::before { display: none; }
+    }
+}
+.desk-pet > .milky-frog-pet:is([data-action="pat"], [data-action="sleep"], [data-action="laugh"]) + .milky-frog-adoption { padding-inline: 23px; }

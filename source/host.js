@@ -4,7 +4,12 @@ const contribution = manifest.contributes.find((item) => item.id === "danieldext
 export const dynamicSetting = Object.freeze({key: contribution.id, declaration: contribution.declaration});
 const levelContribution = manifest.contributes.find((item) => item.id === "danieldexter.milky-frog/interactionLevel");
 export const levelSetting = Object.freeze({key: levelContribution.id, declaration: levelContribution.declaration});
+const petContribution = manifest.contributes.find((item) => item.id === "danieldexter.milky-frog/deskPet");
+export const petSetting = Object.freeze({key: petContribution.id, declaration: petContribution.declaration});
+const sizeContribution = manifest.contributes.find((item) => item.id === "danieldexter.milky-frog/deskPetSize");
+export const petSizeSetting = Object.freeze({key: sizeContribution.id, declaration: sizeContribution.declaration});
 export const SKIN = "danieldexter.milky-frog.study";
+export const frogPreset = manifest.contributes.find(item => item.capability === "bots.presets");
 
 export function isActive(root) {
     const id = root.getAttribute("data-nb-skin");

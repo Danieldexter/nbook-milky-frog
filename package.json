@@ -1,7 +1,7 @@
 {
     "name": "milky-frog",
     "publisher": "danieldexter",
-    "version": "1.4.1",
+    "version": "1.5.1",
     "description": "奶蛙书房 · 奶油黄、橄榄绿与硬描边的新粗野主义写作主题。",
     "private": true,
     "devDependencies": {"happy-dom": "21.0.4"},
@@ -13,6 +13,7 @@
             "location": "browser",
             "main": "browser.js",
             "requires": ["nbook.settings/settings"],
+            "optional": ["nbook.commands/service"],
             "activationEvents": ["onStartup"]
         },
         "server": {
@@ -66,6 +67,46 @@
                 "section": "nbook.appearance",
                 "group": "ui",
                 "order": 101,
+                "applies": "now"
+            }
+        },
+        {
+            "capability": "settings.properties",
+            "id": "danieldexter.milky-frog/deskPet",
+            "declaration": {
+                "schema": {"anyOf": [{"type": "string", "const": "theme"}, {"type": "string", "const": "always"}, {"type": "string", "const": "off"}]},
+                "default": "theme",
+                "title": {"zh-CN": "奶蛙桌宠", "en-US": "Milky Frog desk pet"},
+                "choices": [
+                    {"value": "theme", "title": {"zh-CN": "仅奶蛙书房", "en-US": "Milky Frog Study only"}},
+                    {"value": "always", "title": {"zh-CN": "所有主题", "en-US": "All themes"}},
+                    {"value": "off", "title": {"zh-CN": "关闭", "en-US": "Off"}}
+                ],
+                "layers": ["user"],
+                "section": "nbook.appearance",
+                "group": "ui",
+                "order": 102,
+                "applies": "now"
+            }
+        },
+        {
+            "capability": "settings.properties",
+            "id": "danieldexter.milky-frog/deskPetSize",
+            "declaration": {
+                "schema": {"anyOf": [{"type": "number", "const": 42}, {"type": "number", "const": 56}, {"type": "number", "const": 70}, {"type": "number", "const": 84}]},
+                "default": 56,
+                "title": {"zh-CN": "奶蛙桌宠大小", "en-US": "Milky Frog desk pet size"},
+                "description": {"zh-CN": "也可以在奶蛙身上按住 ⌘ 或 Ctrl 滚动滚轮缩放。", "en-US": "You can also hold ⌘ or Ctrl and scroll over the frog to resize it."},
+                "choices": [
+                    {"value": 42, "title": {"zh-CN": "迷你 · 75%", "en-US": "Mini · 75%"}},
+                    {"value": 56, "title": {"zh-CN": "标准 · 100%", "en-US": "Standard · 100%"}},
+                    {"value": 70, "title": {"zh-CN": "大号 · 125%", "en-US": "Large · 125%"}},
+                    {"value": 84, "title": {"zh-CN": "超大 · 150%", "en-US": "Extra large · 150%"}}
+                ],
+                "layers": ["user"],
+                "section": "nbook.appearance",
+                "group": "ui",
+                "order": 103,
                 "applies": "now"
             }
         },

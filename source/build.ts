@@ -6,7 +6,7 @@ const result = await Bun.build({
     naming: {entry: "browser.js"},
     target: "browser",
     format: "cjs",
-    external: ["@notnotype/nb-plugin-sdk/settings"],
+    external: ["@notnotype/nb-plugin-sdk/settings", "@notnotype/nb-plugin-sdk/commands"],
     minify: true,
     banner: '{const __pluginScriptUrl=document.currentScript.src;globalThis.__NBOOK_PLUGIN_REGISTRY__.register(__pluginScriptUrl,function(module,exports,require){"use strict";',
     footer: "});}",

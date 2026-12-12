@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="#fdd745" stroke="#252914" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 沿用摸肚贴纸的画框和朝向。两条腿在肚子后面交替迈步，脚掌贴地。 -->
+  <g class="mf-body">
+    <g class="mf-step mf-far">
+      <path d="M186 331Q190 376 218 432L238 434Q247 391 256 348Z"/>
+      <path fill="#806936" d="M218 430Q160 435 162 454Q163 460 178 458C183 467 235 457 245 452Q253 445 238 431"/>
+      <path fill="none" stroke-width="5" d="M178 458Q178 453 186 448"/>
+    </g>
+    <g class="mf-step mf-near">
+      <path d="M251 342Q262 383 293 444L313 444Q327 387 330 353L312 322Z"/>
+      <path fill="#806936" d="M293 442C255 451 241 475 263 473Q269 482 284 477C311 479 348 469 314 442"/>
+      <path fill="none" stroke-width="5" d="M263 473Q264 467 271 461M284 477Q283 470 290 464"/>
+    </g>
+    <g class="mf-torso">
+      <path d="M190 173C174 192 131 203 137 253L166 254Z"/>
+      <path class="mf-open" fill="#96bc66" stroke-width="4.5" d="M201 52C184 51 177 70 188 82L202 69Z"/>
+      <path d="M261 367C202 367 153 335 149 269C145 219 182 186 199 151C220 111 194 111 189 92C182 67 207 34 244 34C292 34 292 72 317 115C348 166 376 224 375 271Q375 321 330 353"/>
+      <path fill="#f8d89c" stroke="none" d="M190 173C231 150 303 193 311 247C320 311 234 376 169 321C140 270 152 224 190 173Z"/>
+      <g class="mf-open">
+        <circle cx="232" cy="66" r="15.5" fill="#96bc66" stroke-width="6"/>
+        <circle class="mf-gaze" cx="230" cy="66" r="7.8" fill="#1f1f1f" stroke="none"/>
+      </g>
+      <g fill="none" stroke-width="6">
+        <path class="mf-flat" d="M190 91H215"/>
+        <path class="mf-shut" d="M219 66Q231 77 244 65"/>
+        <path class="mf-smile" d="M219 68Q231 52 244 68M190 91Q201 99 217 87"/>
+      </g>
+      <path fill="#806936" stroke-width="6" d="M136 248C135 229 164 221 165 236Q165 241 161 244Q171 252 162 259Q166 267 160 270Q160 285 147 274Q135 265 136 248ZM161 244L152 240M162 259L150 253M160 270L149 264"/>
+      <g class="mf-arm" stroke-width="6.5">
+        <path d="M282 172Q291 194 283 206C271 218 247 223 220 238L227 270C301 269 337 241 336 192"/>
+        <path fill="#806936" d="M223 236C195 223 187 233 205 244C177 245 174 256 183 261Q177 270 189 273C181 289 211 282 228 270M183 261L200 258M189 273L204 269"/>
+      </g>
+    </g>
+  </g>
+</svg>

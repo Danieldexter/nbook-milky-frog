@@ -1,0 +1,95 @@
+button.milky-frog-pet {
+    & > svg {
+        display: block; width: 100%; height: 100%; pointer-events: none; overflow: visible;
+        /* 跟原贴纸一样保留浅色外沿，深色背景上也能分清手脚。 */
+        filter: drop-shadow(1px 0 0 #fffdf5) drop-shadow(-1px 0 0 #fffdf5) drop-shadow(0 1px 0 #fffdf5) drop-shadow(0 -1px 0 #fffdf5);
+    }
+    &[data-facing="right"] > svg { transform: scaleX(-1); }
+    & .mf-body { transform-origin: 256px 474px; animation: mf-breathe 2.4s ease-in-out infinite; }
+    & .mf-torso { transform-origin: 256px 353px; }
+    & .mf-open { transform-origin: 232px 66px; animation: mf-blink 4.7s ease-in-out infinite; }
+    & :is(.mf-smile, .mf-shut) { display: none; }
+    & .mf-near { transform-origin: 291px 352px; --reach: -31deg; --push: 14deg; }
+    & .mf-far { transform-origin: 220px 345px; --reach: -12deg; --push: 34deg; }
+    & .mf-arm { transform-origin: 310px 185px; }
+    &[data-action="walk"] {
+        & .mf-body { animation: none; }
+        & .mf-torso { animation: mf-waddle 340ms ease-in-out infinite; }
+        & .mf-step { animation: mf-stride 680ms linear infinite; }
+        & .mf-far { animation-delay: -340ms; }
+        & .mf-arm { animation: mf-rock 680ms ease-in-out infinite; }
+    }
+    &[data-action="watch"] .mf-gaze { transform: translate(4px, -4px); }
+    /* 正面动作直接使用同一套透明贴纸，不把侧脸拉宽成正脸。 */
+    &:is([data-action="read"], [data-action="laugh"]) {
+        & > svg { display: none; }
+        &::before {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: center / contain no-repeat;
+            transform-origin: 50% 93%;
+        }
+    }
+    &[data-action="read"]::before {
+        background-image: url("../stickers/milky-frog/kanshu.webp");
+        top: 3.57%; bottom: -3.57%;
+        animation: mf-breathe 2.4s ease-in-out infinite;
+    }
+    &[data-action="pat"] {
+        & :is(.mf-open, .mf-flat) { display: none; }
+        & .mf-smile { display: inline; }
+        & .mf-body { animation: mf-squash 430ms ease-out; }
+        &::after { content: "♥"; color: #d84644; }
+    }
+    &[data-action="laugh"] {
+        &::before { background-image: url("../stickers/milky-frog/daxiao.webp"); animation: mf-cackle 245ms ease-in-out infinite alternate; }
+        &::after { content: "Ha!"; animation-iteration-count: 3; animation-duration: 650ms; }
+    }
+    &[data-action="sleep"] {
+        & .mf-body { animation: mf-doze 3s ease-in-out infinite; }
+        & .mf-open { display: none; }
+        & .mf-shut { display: inline; }
+        &::after { content: "Z z"; animation: mf-float 2.6s ease-out infinite; }
+    }
+    &::after {
+        position: absolute; left: 100%; top: 9px; white-space: nowrap; pointer-events: none;
+        font: 900 13px/1 system-ui, sans-serif;
+        color: var(--text-main, #486230);
+        animation: mf-float 950ms ease-out both;
+    }
+    &[data-caption-left]::after { left: auto; right: 100%; }
+    &[data-action="hop"] .mf-body { animation: mf-hop 580ms ease-in-out; }
+    &[data-action="carry"] {
+        & .mf-body { transform-origin: 244px 34px; animation: mf-swing 600ms ease-in-out infinite; }
+        & .mf-step { animation: mf-stride 310ms ease-in-out infinite; }
+        & .mf-far { animation-delay: -155ms; }
+    }
+    &[data-action="land"] .mf-body { animation: mf-squash 450ms 200ms ease-out; }
+}
+@keyframes mf-breathe { 50% { transform: scale(1.01, .98); } }
+@keyframes mf-blink { 0%, 91%, 96%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.07); } }
+@keyframes mf-waddle { 50% { transform: scaleY(1.028) rotate(1.5deg); } }
+/* 前半步脚掌着地，后半步抬起。两腿在原画里的落点不同，各自从髋部摆向前后。 */
+@keyframes mf-stride {
+    0%, 100% { transform: skewX(var(--reach)); }
+    50% { transform: skewX(var(--push)); }
+    75% { transform: skewX(calc((var(--reach) + var(--push)) / 2)) scaleY(.78); }
+}
+@keyframes mf-rock { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(-4deg); } }
+@keyframes mf-swing { 0%, 100% { transform: rotate(11deg); } 50% { transform: rotate(-11deg); } }
+@keyframes mf-doze { 0%, 100% { transform: scale(1.03, .80); } 50% { transform: scale(1.02, .84); } }
+@keyframes mf-cackle { from { transform: rotate(-6deg); } to { transform: rotate(4deg) scale(1.03, .92); } }
+@keyframes mf-hop {
+    16% { transform: scale(1.15, .81); }
+    50% { transform: translateY(-56px) scale(1.04, .91); }
+    82% { transform: scale(1.1, .89); }
+}
+@keyframes mf-squash {
+    20% { transform: scale(1.19, .73); }
+    55% { transform: translateY(-14px) scale(.94, 1.01); }
+    78% { transform: scale(1.05, .93); }
+}
+@keyframes mf-float {
+    from { opacity: 0; transform: translate(-3px, 9px) scale(.6); }
+    25%, 68% { opacity: 1; }
+    to { opacity: 0; transform: translate(0, -6px) rotate(10deg); }
+}
